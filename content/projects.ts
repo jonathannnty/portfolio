@@ -467,10 +467,10 @@ export const projects: Project[] = [
     slug: "cookie-jar",
     title: "Cookie Jar",
     tagline:
-      "A Chrome extension that reads, categorizes, and blocks unwanted cookies — built after a judge at a designathon said she'd be our first customer.",
+      "A Chrome extension that blocks tracking cookies and rejects cookie banners for you — built after a designathon judge said she'd be our first customer.",
     period: "May 2026",
     sortKey: "2026-05",
-    stack: ["JavaScript", "Chrome APIs", "Manifest V3", "HTML/CSS", "Figma"],
+    stack: ["JavaScript", "Chrome APIs", "Manifest V3", "HTML/CSS", "Playwright", "Figma"],
     featured: true,
     links: [
       {
@@ -493,15 +493,15 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "Design Frontiers is a designathon run by Design CO at UCSD. Our team of four had 24 hours to design a product. We built a concept for a Chrome extension that would read, categorize, and automatically block unwanted browser cookies — the kind of thing that handles cookie consent banners for you so you stop clicking \"Reject All\" on every website you visit.",
+                text: "Design Frontiers is a 24-hour designathon run by Design CO at UCSD. My team of four designed a Chrome extension that sorts and blocks unwanted cookies and handles consent banners for you, so you stop clicking \"Reject All\" on every site you visit.",
               },
               {
                 type: "paragraph",
-                text: "We won second place. In the feedback session, one of the judges said she'd be the first customer when we built it. I don't think she expected anyone to take that literally.",
+                text: "We won second place. In the feedback session, one of the judges said she'd be our first customer once we built it. I don't think she expected anyone to take that literally.",
               },
               {
                 type: "paragraph",
-                text: "I was the only person on the team with programming experience. The other three had handled the research, the UI/UX, and the branding — I'd contributed to the design work too, but I was also the only one who could actually build it. So I did.",
+                text: "I was the only one on the team who could code. I worked on the design with everyone else, then built it.",
               },
             ],
           },
@@ -542,11 +542,11 @@ export const projects: Project[] = [
               },
               {
                 type: "paragraph",
-                text: "Cookie Jar intercepts cookies in real time and classifies them into eight categories. Four are allowed by default — things the site genuinely needs to function, like authentication, session management, and necessary functionality. Four are blocked by default: analytics, tracking, advertising, and third-party scripts that exist primarily to follow you around the web.",
+                text: "Cookie Jar sorts every cookie a site sets into eight categories. Four are allowed by default because sites need them to work: necessary, session, authentication, and functional. Four are blocked by default: analytics, tracking, advertising, and third-party.",
               },
               {
                 type: "paragraph",
-                text: "The classifier runs pattern matching against cookie names and domains from 50+ frameworks and platforms. When you visit a site, a service worker intercepts cookie operations before they settle, checks the category, and allows or blocks based on your preferences. You can override any category, pause the extension for a specific domain, or toggle between a simple view and a detailed breakdown of what's being blocked.",
+                text: "It matches cookie names against a pattern library covering 50+ frameworks and platforms. A service worker catches cookies as they're set, including ones written by JavaScript, and blocks them based on your settings. You can override any category, pause the extension on one site, or switch between a single toggle and full per-category control.",
               },
             ],
           },
@@ -555,7 +555,11 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "Most sites use a consent management platform — OneTrust, CookieBot, TrustArc — to show the cookie banners you see on almost every page. As of v1.1.0, Cookie Jar doesn't just hide them: it reads the consent dialog and clicks \"Reject\" or \"Decline\" for you, so you're opted out of non-essential cookies without touching a single banner. It does this entirely in your browser using DuckDuckGo's open-source autoconsent rule set (MPL-2.0), bundled with the extension — no remote code is downloaded or run, and nothing about which sites or banners you encounter is collected. When you turn auto-reject off, it falls back to the original behavior of hiding banners with a stylesheet. Getting to 100% on 31 tested sites required handling banners injected inside iframes, shadow DOM elements, and dynamically loaded scripts. A few sites needed site-specific selectors before they'd cooperate.",
+                text: "Most sites show their cookie banner through a consent management platform like OneTrust, CookieBot, or TrustArc. Cookie Jar opens that banner and clicks \"Reject\" for you, so you're opted out of non-essential cookies without touching it. It uses DuckDuckGo's open-source autoconsent engine (MPL-2.0), bundled with the extension, which ships about 1,600 rules for consent platforms and site-specific banners. Everything runs in your browser: no remote code is loaded, and nothing about the sites you visit is collected.",
+              },
+              {
+                type: "paragraph",
+                text: "When the engine doesn't recognize a banner, or you turn auto-reject off, Cookie Jar falls back to hiding it with CSS. Before auto-reject existed, that hiding approach cleared the banner on all 31 sites I tested, which meant handling banners inside iframes, shadow DOM, and late-loading scripts, plus a few site-specific selectors.",
               },
             ],
           },
@@ -568,7 +572,7 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "The extension is built on Manifest V3, Chrome's current extension format, which routes everything through a service worker rather than a persistent background page. Most of the core logic lives in three places: a cookie classifier that maps name and domain patterns to categories, a background service worker that intercepts cookie operations in real time, and a content script that handles consent banners on the page itself — auto-rejecting them through the bundled autoconsent rules, or hiding them with CSS when auto-reject is turned off.",
+                text: "Cookie Jar runs on Manifest V3, so a service worker does the background work instead of a persistent background page. The logic lives in three places: a classifier that maps cookie names and domains to categories, a service worker that intercepts cookies as they're set, and a content script that handles banners on the page.",
               },
             ],
           },
@@ -577,11 +581,29 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "The hardest bug to fix was one I introduced myself. An early version of the extension was too aggressive — it was blocking cookies during page load that OAuth providers set after authentication. So if you logged in with Google or Microsoft, the extension would delete the session cookie before the app could read it, landing you in a redirect loop.",
+                text: "The hardest bug was one I caused. An early version blocked too aggressively and deleted the session cookie that OAuth providers set right after login. Signing in with Google or Microsoft dropped you into a redirect loop.",
               },
               {
                 type: "paragraph",
-                text: "The fix required building an explicit passlist for OAuth callback patterns across Google, Microsoft, Apple, Okta, and Auth0, and making the cookies.onChanged listener protect parent domains as well as the callback URL itself. The timing also mattered — the window between when the OAuth callback fires and when the app reads the resulting cookie is small, and the extension had to stay out of it.",
+                text: "The fix was an explicit passlist for OAuth callbacks from Google, Microsoft, Apple, Okta, and Auth0, plus making the cookies.onChanged listener protect parent domains, not just the callback URL. Timing mattered too: the extension has to stay out of the short window between the callback firing and the app reading its cookie.",
+              },
+            ],
+          },
+          {
+            heading: "Keeping a rejection from being undone",
+            content: [
+              {
+                type: "paragraph",
+                text: "Auto-reject created a conflict with my own blocker. Once the engine rejects a banner, the site records that choice in a cookie, and the blocker could delete it and silently undo the rejection. I now classify consent-record cookies (OneTrust, Cookiebot, the IAB's euconsent-v2, Didomi, TrustArc) as necessary, so a rejection sticks.",
+              },
+            ],
+          },
+          {
+            heading: "Upgrading the engine",
+            content: [
+              {
+                type: "paragraph",
+                text: "In November 2026 I moved autoconsent from v14 to v18 for Cookie Jar v1.1.2. The new version doubled the rule set, from 771 to 1,606 rules, but dropped the cosmetic filter list I'd relied on for banners no rule matched. I replaced it by listening for the engine's \"nothing detected\" report and running the CSS fallback on just that frame.",
               },
             ],
           },
@@ -594,11 +616,11 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "The design was made in 24 hours, which means I inherited some decisions that were made fast. The popup is clean. The full-page view got complicated as features accumulated — it tries to do too many things at once. If I were starting from scratch I'd rethink that information architecture before writing a line of code.",
+                text: "The design came out of a 24-hour sprint, so some decisions were made fast. The popup holds up. The full-page view grew as features piled on and now tries to do too much at once. I'd rework its information architecture before adding anything else, ideally before the user base grows enough to make that disruptive.",
               },
               {
                 type: "paragraph",
-                text: "It shipped. The Chrome Web Store approved it in May 2026. The honest next question is whether 'works on 31 tested sites' holds up at scale — the sites I didn't test are the interesting ones. I also want to revisit the full-page view's information architecture before the user base grows enough to make that disruptive.",
+                text: "It shipped, and the Chrome Web Store approved it in May 2026. The honest open question is coverage: the sites I haven't tested are the interesting ones.",
               },
             ],
           },
