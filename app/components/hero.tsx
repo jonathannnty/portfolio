@@ -90,11 +90,13 @@ const clouds: Array<{ id: string; src: string; width: number; height: number; st
     width: 800,
     height: 425,
     style: {
-      "--cloud-top": "9%",
+      "--cloud-top": "1rem",
       "--cloud-width": "clamp(7rem, 13vw, 12rem)",
       "--cloud-duration": "95s",
       "--cloud-delay": "-20s",
-      "--cloud-rest": "62vw",
+      "--cloud-rest": "47vw",
+      "--cloud-lift-phone": "5.5rem",
+      "--cloud-rest-phone": "4vw",
     },
   },
   {
@@ -103,11 +105,13 @@ const clouds: Array<{ id: string; src: string; width: number; height: number; st
     width: 800,
     height: 151,
     style: {
-      "--cloud-top": "21%",
+      "--cloud-top": "4.5rem",
       "--cloud-width": "clamp(9rem, 18vw, 16rem)",
       "--cloud-duration": "130s",
       "--cloud-delay": "-75s",
-      "--cloud-rest": "30vw",
+      "--cloud-rest": "27vw",
+      "--cloud-lift-phone": "2.5rem",
+      "--cloud-rest-phone": "24vw",
     },
   },
   {
@@ -116,11 +120,11 @@ const clouds: Array<{ id: string; src: string; width: number; height: number; st
     width: 800,
     height: 411,
     style: {
-      "--cloud-top": "4%",
-      "--cloud-width": "clamp(10rem, 20vw, 18rem)",
+      "--cloud-top": "0.25rem",
+      "--cloud-width": "clamp(9rem, 16vw, 14rem)",
       "--cloud-duration": "160s",
       "--cloud-delay": "-120s",
-      "--cloud-rest": "8vw",
+      "--cloud-rest": "7vw",
     },
   },
 ];
@@ -184,6 +188,9 @@ export default function Hero() {
 
     function handleShake() {
       if (shakingRef.current || !stage || !leafField) return;
+      // With reduced motion the CSS animations are off, so `animationend`
+      // would never fire to clear the flag or remove the spawned leaves.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       shakingRef.current = true;
 
       // Animate the tree image
@@ -230,7 +237,7 @@ export default function Hero() {
             alt=""
             width={cloud.width}
             height={cloud.height}
-            sizes="18rem"
+            sizes="16rem"
             style={cloud.style}
           />
         ))}
@@ -279,7 +286,7 @@ export default function Hero() {
               alt=""
               width={830}
               height={1200}
-              sizes="(max-width: 640px) 10rem, 20vw"
+              sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 22rem"
               preload
             />
             <Image
@@ -288,7 +295,7 @@ export default function Hero() {
               alt=""
               width={1124}
               height={998}
-              sizes="(max-width: 640px) 20rem, 40vw"
+              sizes="(max-width: 639px) 16rem, (max-width: 1279px) 55vw, 38rem"
               preload
             />
           </div>
@@ -299,7 +306,7 @@ export default function Hero() {
               alt=""
               width={800}
               height={624}
-              sizes="(max-width: 640px) 12rem, 24vw"
+              sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 21rem"
             />
             <Image
               className="hero-me-blink"
@@ -307,7 +314,7 @@ export default function Hero() {
               alt=""
               width={800}
               height={624}
-              sizes="(max-width: 640px) 12rem, 24vw"
+              sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 21rem"
             />
           </div>
 
@@ -337,9 +344,11 @@ export default function Hero() {
             })}
           </div>
         </div>
+
+        <div className="hero-ground-front" />
       </div>
 
-      <div className="container-page relative z-10 flex min-h-[72vh] flex-col justify-center py-24 sm:pr-[14rem] md:py-32 md:pr-[22rem] lg:pr-[28rem] pointer-events-none">
+      <div className="container-page relative z-10 flex min-h-[72vh] flex-col justify-center pt-16 pb-(--hero-copy-clear) sm:pt-32 sm:pr-[14rem] md:pr-[22rem] lg:pr-[28rem] pointer-events-none">
         <span className="hero-stagger eyebrow opacity-100 motion-safe:opacity-0 [letter-spacing:0]">
           Hello - I&apos;m {site.name.split(" ")[0]}
         </span>
@@ -354,7 +363,7 @@ export default function Hero() {
           {site.tagline}
         </p>
 
-        <div className="hero-stagger mt-10 flex flex-wrap items-center gap-4 opacity-100 motion-safe:opacity-0">
+        <div className="hero-stagger pointer-events-auto mt-10 flex flex-wrap items-center gap-4 opacity-100 motion-safe:opacity-0">
           <Link href="/projects" className="btn-primary">
             See my work
             <ArrowRight className="h-4 w-4" />
