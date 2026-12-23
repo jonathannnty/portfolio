@@ -199,50 +199,195 @@
     isolation: isolate;
   }
 
-  .hero-grass-band {
+  /* ---- Hero scene: hand-painted layers (back to front) ---------------- */
+
+  /* Clouds drift across the sky above the copy, which starts 8rem down */
+  .hero-cloud {
     position: absolute;
-    inset-inline: -4%;
-    bottom: 0;
-    z-index: 2;
-    height: min(64%, clamp(16rem, 40vh, 30rem));
-    overflow: hidden;
+    left: 0;
+    top: var(--cloud-top);
+    z-index: 1;
+    width: var(--cloud-width);
+    height: auto;
+    opacity: 0.92;
+    user-select: none;
+    transform: translate3d(-35vw, 0, 0);
+    animation: heroCloudDrift var(--cloud-duration) linear infinite;
+    animation-delay: var(--cloud-delay);
+    will-change: transform;
   }
 
-  .hero-grass {
+  @keyframes heroCloudDrift {
+    from { transform: translate3d(-35vw, 0, 0); }
+    to   { transform: translate3d(110vw, 0, 0); }
+  }
+
+  /* Scene measurements, shared by the layers and the copy's bottom padding so
+     the copy always ends above the hills (on phones, above the tree).
+     Sideways, the copy's sm/md/lg right padding in hero.tsx leaves room for
+     the tree: change it together with the tree's width or offset. */
+  .hero-gradient {
+    --hero-ground-h: clamp(7rem, 20vh, 12rem);
+    --hero-base: calc(var(--hero-ground-h) * 0.35); /* where the trunk meets the grass */
+    --hero-tree-w: min(14.5rem + 24vw, 38rem);
+    --hero-tree-right: -7rem;
+    --hero-copy-clear: calc(var(--hero-ground-h) * 1.22 + 2rem); /* hilltops plus air */
+  }
+
+  /* Distant hills and the grass repeat sideways. The grass is only solid for
+     the lower two thirds of its height, so the hills start below that line;
+     any higher and the sky shows between the blades. */
+  .hero-hills {
     position: absolute;
     inset-inline: 0;
-    bottom: -7rem;
-    width: 108%;
-    height: 100%;
-    object-fit: cover;
-    object-position: bottom center;
-    transform: scale(1.18);
-    transform-origin: bottom center;
+    bottom: calc(var(--hero-ground-h) * 0.6);
+    z-index: 1;
+    height: calc(var(--hero-ground-h) * 0.62);
+    background: url("/images/hero/hills.webp") repeat-x bottom left / auto 100%;
   }
 
+  .hero-ground {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 2;
+    height: var(--hero-ground-h);
+    background: url("/images/hero/ground.webp") repeat-x bottom left / auto 100%;
+  }
+
+  /* The same grass again in front of the tree and character, shifted so the
+     tufts don't line up: they sit in the meadow, not on top of it. */
+  .hero-ground-front {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 5;
+    height: calc(var(--hero-ground-h) * 0.46);
+    background: url("/images/hero/ground.webp") repeat-x
+      calc(var(--hero-ground-h) * -1.35) top / auto var(--hero-ground-h);
+  }
+
+  /* Pond with three ripple frames that crossfade in a loop. It ends to the
+     left of the character's shoes. */
+  .hero-pond {
+    position: absolute;
+    right: calc(var(--hero-tree-right) + var(--hero-tree-w) * 1.2);
+    bottom: calc(var(--hero-ground-h) * 0.2);
+    z-index: 3;
+    width: clamp(12rem, 22vw, 20rem);
+    aspect-ratio: 1200 / 514;
+  }
+
+  .hero-pond img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .hero-ripple {
+    opacity: 0;
+    animation: heroRipple 3.6s linear infinite;
+  }
+  .hero-ripple:nth-of-type(2) { animation-delay: 0s; }
+  .hero-ripple:nth-of-type(3) { animation-delay: -1.2s; }
+  .hero-ripple:nth-of-type(4) { animation-delay: -2.4s; }
+
+  @keyframes heroRipple {
+    0%, 100% { opacity: 0; }
+    15%, 33% { opacity: 1; }
+    50%      { opacity: 0; }
+  }
+
+  /* Butterfly: three wing frames on a slow loop, low over the pond so it
+     stays below the copy */
+  .hero-butterfly {
+    position: absolute;
+    left: 72%;
+    top: -14%;
+    width: clamp(2rem, 3vw, 2.75rem);
+    aspect-ratio: 256 / 195;
+    animation: heroButterflyPath 14s ease-in-out infinite;
+  }
+
+  .hero-butterfly img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    animation: heroWing 0.36s steps(1) infinite;
+  }
+  .hero-butterfly img:nth-child(1) { animation-delay: 0s; }
+  .hero-butterfly img:nth-child(2) { animation-delay: -0.12s; }
+  .hero-butterfly img:nth-child(3) { animation-delay: -0.24s; }
+
+  @keyframes heroWing {
+    0%      { opacity: 1; }
+    33.33%  { opacity: 0; }
+    100%    { opacity: 0; }
+  }
+
+  @keyframes heroButterflyPath {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+    25%      { transform: translate3d(-120%, -30%, 0) rotate(4deg); }
+    50%      { transform: translate3d(-260%, 60%, 0) rotate(-4deg); }
+    75%      { transform: translate3d(-90%, 90%, 0) rotate(6deg); }
+  }
+
+  /* Tree stage: trunk + canopy, the sitting character and poppies */
   .hero-tree-stage {
     position: absolute;
-    right: clamp(-7rem, -7vw, -2rem);
-    bottom: clamp(-0.75rem, -1vw, 0rem);
-    z-index: 3;
-    width: clamp(19rem, 43vw, 42rem);
-    aspect-ratio: 940 / 998;
-    transform-origin: bottom right;
+    right: var(--hero-tree-right);
+    bottom: var(--hero-base);
+    z-index: 4;
+    width: var(--hero-tree-w);
+    aspect-ratio: 100 / 130;
     pointer-events: auto; /* opt back in through pointer-events:none parent */
     cursor: pointer;      /* show hand cursor over the tree area */
   }
 
+  /* Shade on the grass under the roots and the character */
+  .hero-tree-stage::before {
+    content: "";
+    position: absolute;
+    left: -13%;
+    bottom: -3.5%;
+    width: 94%;
+    aspect-ratio: 9;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--color-primary-900) 50%, transparent),
+      transparent
+    );
+  }
+
   .hero-tree {
     position: absolute;
-    right: 0;
-    bottom: 4rem;
-    z-index: 3;
+    inset: 0;
+    transform-origin: 50% 100%;
+  }
+
+  /* The trunk's branches fork with open gaps down to 35% of its height, so the
+     stage's aspect ratio keeps that part behind the canopy. */
+  .hero-trunk {
+    position: absolute;
+    left: 22%;
+    bottom: 0;
+    width: 56%;
+    height: auto;
+    user-select: none;
+  }
+
+  .hero-canopy {
+    position: absolute;
+    left: 0;
+    top: 0;
     width: 100%;
     height: auto;
-    max-height: 100%;
-    filter: drop-shadow(0 1.25rem 1.75rem rgba(58, 30, 8, 0.18));
+    transform-origin: 50% 100%;
     user-select: none;
-    transform-origin: bottom center;
   }
 
   @keyframes treeShimmy {
@@ -251,16 +396,77 @@
     70%       { transform: rotate(2deg); }
   }
 
+  @keyframes heroCanopySway {
+    0%, 100% { transform: rotate(-0.6deg); }
+    50%      { transform: rotate(0.6deg); }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    .hero-canopy {
+      animation: heroCanopySway 6s ease-in-out infinite;
+    }
     .hero-tree-shaking {
       animation: treeShimmy 0.5s ease-in-out;
     }
   }
 
+  /* The character sits level with the roots and leans on the trunk's left
+     side: only an arm and some hair overlap it */
+  .hero-me {
+    position: absolute;
+    left: -9%;
+    bottom: -1.5%;
+    z-index: 5;
+    width: 54%;
+    aspect-ratio: 800 / 624;
+    pointer-events: none;
+  }
+
+  .hero-me img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  /* Blink frame: masked by the open-eyes frame's alpha, so only the
+     character shows; flashes on for a moment every few seconds. */
+  .hero-me-blink {
+    opacity: 0;
+    -webkit-mask: url("/images/hero/me.webp") center / 100% 100% no-repeat;
+    mask: url("/images/hero/me.webp") center / 100% 100% no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-me-blink {
+      animation: heroBlink 5s steps(1) infinite;
+      animation-delay: 1.5s;
+    }
+  }
+
+  @keyframes heroBlink {
+    0%     { opacity: 0; }
+    94%    { opacity: 1; }
+    97%    { opacity: 0; }
+    100%   { opacity: 0; }
+  }
+
+  .hero-poppies {
+    position: absolute;
+    left: -23%;
+    bottom: -4%;
+    z-index: 6;
+    width: 13%;
+    height: auto;
+    user-select: none;
+  }
+
+  /* Falling leaves */
   .hero-leaf-field {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 7;
     overflow: visible;
     pointer-events: none;
   }
@@ -311,62 +517,44 @@
     }
   }
 
-  /* Tablet (900px–1024px) */
-  @media (max-width: 1024px) {
-    .hero-grass-band {
-      height: min(65%, clamp(15rem, 39vh, 27rem));
-    }
-
-    .hero-tree-stage {
-      right: clamp(-28rem, -36vw, -16rem);
-      bottom: 0;
-      height: 100%;
-      width: auto;
-    }
-
-    .hero-tree {
-      bottom: 0;
-    }
-  }
-
-  /* Small tablet / large phone (640px–900px) */
+  /* Small tablet / large phone: drop the pond to keep the scene calm */
   @media (max-width: 900px) {
-    .hero-grass-band {
-      height: min(68%, clamp(14rem, 36vh, 24rem));
-    }
-
-    .hero-tree-stage {
-      right: clamp(-24rem, -32vw, -12rem);
-      bottom: 0;
-      height: 100%;
-      width: auto;
-    }
-
-    .hero-tree {
-      bottom: 0;
+    .hero-pond {
+      display: none;
     }
   }
 
-  /* Phone (<640px) */
-  @media (max-width: 640px) {
-    .hero-grass-band {
-      inset-inline: -8%;
-      height: min(72%, clamp(14rem, 40vh, 26rem));
+  /* Between Tailwind's sm and md the copy leaves only 14rem on the right, so
+     the tree is narrower */
+  @media (width < 48rem) {
+    .hero-gradient {
+      --hero-tree-w: 20rem;
     }
+  }
 
+  /* Phone (below Tailwind's sm): the copy needs the full width, so the whole
+     tree moves below it, with a smaller canopy to keep the hero short. */
+  @media (width < 40rem) {
+    .hero-gradient {
+      --hero-ground-h: clamp(6rem, 16vh, 9rem);
+      --hero-tree-w: clamp(15rem, 68vw, 19rem);
+      --hero-tree-right: calc(var(--hero-tree-w) * -0.16);
+      --hero-copy-clear: calc(var(--hero-base) + var(--hero-tree-w) * 1.14 + 1rem);
+    }
     .hero-tree-stage {
-      right: -14rem;
-      bottom: 0;
-      height: 100%;
-      width: auto;
+      aspect-ratio: 100 / 114;
     }
-
-    .hero-tree {
-      bottom: 0;
+    .hero-canopy {
+      left: 10%;
+      width: 80%;
     }
-
-    .hero-leaf {
-      width: clamp(3rem, 12vw, 4.5rem);
+    /* Drift between the buttons and the hilltops instead of behind the copy */
+    .hero-cloud {
+      top: auto;
+      bottom: calc(var(--hero-ground-h) * 1.22 + var(--cloud-lift-phone));
+    }
+    .hero-cloud:nth-of-type(3) {
+      display: none;
     }
   }
 
@@ -879,6 +1067,30 @@
   .hero-leaf {
     animation: none !important;
     opacity: 0;
+  }
+  /* Hold the scene still: clouds parked in view, one ripple and one
+     butterfly frame showing, no blink. */
+  .hero-cloud {
+    animation: none !important;
+    transform: translate3d(var(--cloud-rest), 0, 0);
+  }
+  @media (width < 40rem) {
+    .hero-cloud {
+      transform: translate3d(var(--cloud-rest-phone), 0, 0);
+    }
+  }
+  .hero-tree-stage {
+    cursor: auto; /* clicking doesn't shake the tree here */
+  }
+  .hero-ripple,
+  .hero-butterfly,
+  .hero-butterfly img,
+  .hero-canopy {
+    animation: none !important;
+  }
+  .hero-ripple:nth-of-type(2),
+  .hero-butterfly img:nth-child(3) {
+    opacity: 1;
   }
   *,
   *::before,
