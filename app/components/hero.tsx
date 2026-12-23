@@ -226,7 +226,7 @@ export default function Hero() {
           {site.tagline}
         </p>
 
-        <div className="hero-stagger mt-10 flex flex-wrap items-center gap-4 opacity-100 motion-safe:opacity-0">
+        <div className="hero-stagger pointer-events-auto mt-10 flex flex-wrap items-center gap-4 opacity-100 motion-safe:opacity-0">
           <Link href="/projects" className="btn-primary">
             See my work
             <ArrowRight className="h-4 w-4" />
