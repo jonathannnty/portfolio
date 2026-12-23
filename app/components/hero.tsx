@@ -77,18 +77,67 @@ const fallingLeaves: Array<{ id: string; style: SceneStyle }> = [
   },
 ];
 
+const leafSources = [
+  { src: "/images/hero/leaf-1.webp", width: 256, height: 108 },
+  { src: "/images/hero/leaf-2.webp", width: 256, height: 252 },
+  { src: "/images/hero/leaf-3.webp", width: 231, height: 256 },
+] as const;
+
+const clouds: Array<{ id: string; src: string; width: number; height: number; style: SceneStyle }> = [
+  {
+    id: "puff",
+    src: "/images/hero/cloud-1.webp",
+    width: 800,
+    height: 425,
+    style: {
+      "--cloud-top": "9%",
+      "--cloud-width": "clamp(7rem, 13vw, 12rem)",
+      "--cloud-duration": "95s",
+      "--cloud-delay": "-20s",
+      "--cloud-rest": "62vw",
+    },
+  },
+  {
+    id: "wisp",
+    src: "/images/hero/cloud-2.webp",
+    width: 800,
+    height: 151,
+    style: {
+      "--cloud-top": "21%",
+      "--cloud-width": "clamp(9rem, 18vw, 16rem)",
+      "--cloud-duration": "130s",
+      "--cloud-delay": "-75s",
+      "--cloud-rest": "30vw",
+    },
+  },
+  {
+    id: "billow",
+    src: "/images/hero/cloud-3.webp",
+    width: 800,
+    height: 411,
+    style: {
+      "--cloud-top": "4%",
+      "--cloud-width": "clamp(10rem, 20vw, 18rem)",
+      "--cloud-duration": "160s",
+      "--cloud-delay": "-120s",
+      "--cloud-rest": "8vw",
+    },
+  },
+];
+
 function spawnLeaf(container: HTMLElement): void {
   const rand = (min: number, max: number) =>
     Math.random() * (max - min) + min;
   const sign = () => (Math.random() < 0.5 ? -1 : 1);
+  const leaf = leafSources[Math.floor(Math.random() * leafSources.length)];
 
   const img = document.createElement("img");
-  img.src = "/images/assets/Leaf.svg";
+  img.src = leaf.src;
   img.className = "hero-leaf hero-leaf-spawned";
   img.setAttribute("aria-hidden", "true");
   img.setAttribute("alt", "");
-  img.width = 97;
-  img.height = 127;
+  img.width = leaf.width;
+  img.height = leaf.height;
 
   img.style.setProperty("--leaf-top", `${rand(15, 35).toFixed(1)}%`);
   img.style.setProperty("--leaf-left", `${rand(38, 62).toFixed(1)}%`);
@@ -173,41 +222,120 @@ export default function Hero() {
         aria-hidden
         className="hero-scene pointer-events-none absolute inset-0"
       >
-        <div className="hero-grass-band">
+        {clouds.map((cloud) => (
           <Image
-            className="hero-grass"
-            src="/images/assets/Grass.svg"
+            key={cloud.id}
+            className="hero-cloud"
+            src={cloud.src}
             alt=""
-            width={2126}
-            height={483}
-            sizes="100vw"
-            preload
+            width={cloud.width}
+            height={cloud.height}
+            sizes="18rem"
+            style={cloud.style}
           />
-        </div>
+        ))}
 
-        <div className="hero-tree-stage" ref={treeStageRef}>
-          <div className="hero-leaf-field" ref={leafFieldRef}>
-            {fallingLeaves.map((leaf) => (
+        <div className="hero-hills" />
+        <div className="hero-ground" />
+
+        <div className="hero-pond">
+          <Image
+            src="/images/hero/pond.webp"
+            alt=""
+            width={1200}
+            height={514}
+            sizes="20rem"
+          />
+          {[1, 2, 3].map((n) => (
+            <Image
+              key={n}
+              className="hero-ripple"
+              src={`/images/hero/ripples-${n}.webp`}
+              alt=""
+              width={1200}
+              height={514}
+              sizes="20rem"
+            />
+          ))}
+          <div className="hero-butterfly">
+            {[1, 2, 3].map((n) => (
               <Image
-                key={leaf.id}
-                className="hero-leaf"
-                src="/images/assets/Leaf.svg"
+                key={n}
+                src={`/images/hero/butterfly-${n}.webp`}
                 alt=""
-                width={97}
-                height={127}
-                style={leaf.style}
+                width={256}
+                height={195}
+                sizes="3rem"
               />
             ))}
           </div>
+        </div>
+
+        <div className="hero-tree-stage" ref={treeStageRef}>
+          <div className="hero-tree">
+            <Image
+              className="hero-trunk"
+              src="/images/hero/trunk-a.webp"
+              alt=""
+              width={830}
+              height={1200}
+              sizes="(max-width: 640px) 10rem, 20vw"
+              preload
+            />
+            <Image
+              className="hero-canopy"
+              src="/images/hero/canopy-a.webp"
+              alt=""
+              width={1124}
+              height={998}
+              sizes="(max-width: 640px) 20rem, 40vw"
+              preload
+            />
+          </div>
+
+          <div className="hero-me">
+            <Image
+              src="/images/hero/me.webp"
+              alt=""
+              width={800}
+              height={624}
+              sizes="(max-width: 640px) 12rem, 24vw"
+            />
+            <Image
+              className="hero-me-blink"
+              src="/images/hero/me-blink.webp"
+              alt=""
+              width={800}
+              height={624}
+              sizes="(max-width: 640px) 12rem, 24vw"
+            />
+          </div>
 
           <Image
-            className="hero-tree"
-            src="/images/assets/Tree.svg"
+            className="hero-poppies"
+            src="/images/hero/poppies.webp"
             alt=""
-            width={940}
-            height={998}
-            preload
+            width={326}
+            height={400}
+            sizes="6rem"
           />
+
+          <div className="hero-leaf-field" ref={leafFieldRef}>
+            {fallingLeaves.map((leaf, i) => {
+              const source = leafSources[i % leafSources.length];
+              return (
+                <Image
+                  key={leaf.id}
+                  className="hero-leaf"
+                  src={source.src}
+                  alt=""
+                  width={source.width}
+                  height={source.height}
+                  style={leaf.style}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
 

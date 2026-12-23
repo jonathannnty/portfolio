@@ -199,50 +199,155 @@
     isolation: isolate;
   }
 
-  .hero-grass-band {
+  /* ---- Hero scene: hand-painted layers (back to front) ---------------- */
+
+  /* Clouds drift across the top of the scene */
+  .hero-cloud {
     position: absolute;
-    inset-inline: -4%;
-    bottom: 0;
-    z-index: 2;
-    height: min(64%, clamp(16rem, 40vh, 30rem));
-    overflow: hidden;
+    left: 0;
+    top: var(--cloud-top);
+    z-index: 1;
+    width: var(--cloud-width);
+    height: auto;
+    opacity: 0.92;
+    user-select: none;
+    transform: translate3d(-35vw, 0, 0);
+    animation: heroCloudDrift var(--cloud-duration) linear infinite;
+    animation-delay: var(--cloud-delay);
+    will-change: transform;
   }
 
-  .hero-grass {
+  @keyframes heroCloudDrift {
+    from { transform: translate3d(-35vw, 0, 0); }
+    to   { transform: translate3d(110vw, 0, 0); }
+  }
+
+  /* Distant hills and the grass strip repeat sideways */
+  .hero-hills {
     position: absolute;
     inset-inline: 0;
-    bottom: -7rem;
-    width: 108%;
-    height: 100%;
-    object-fit: cover;
-    object-position: bottom center;
-    transform: scale(1.18);
-    transform-origin: bottom center;
+    bottom: calc(var(--hero-ground-h) * 0.72);
+    z-index: 1;
+    height: calc(var(--hero-ground-h) * 0.62);
+    background: url("/images/hero/hills.webp") repeat-x bottom left / auto 100%;
   }
 
+  .hero-ground {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 2;
+    height: var(--hero-ground-h);
+    background: url("/images/hero/ground.webp") repeat-x bottom left / auto 100%;
+  }
+
+  .hero-gradient {
+    --hero-ground-h: clamp(7rem, 20vh, 12rem);
+  }
+
+  /* Pond with three ripple frames that crossfade in a loop */
+  .hero-pond {
+    position: absolute;
+    right: clamp(14rem, 34vw, 32rem);
+    bottom: calc(var(--hero-ground-h) * 0.18);
+    z-index: 3;
+    width: clamp(12rem, 22vw, 20rem);
+    aspect-ratio: 1200 / 514;
+  }
+
+  .hero-pond img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  .hero-ripple {
+    opacity: 0;
+    animation: heroRipple 3.6s linear infinite;
+  }
+  .hero-ripple:nth-of-type(2) { animation-delay: 0s; }
+  .hero-ripple:nth-of-type(3) { animation-delay: -1.2s; }
+  .hero-ripple:nth-of-type(4) { animation-delay: -2.4s; }
+
+  @keyframes heroRipple {
+    0%, 100% { opacity: 0; }
+    15%, 33% { opacity: 1; }
+    50%      { opacity: 0; }
+  }
+
+  /* Butterfly: three wing frames on a slow looping path above the pond */
+  .hero-butterfly {
+    position: absolute;
+    left: 58%;
+    top: -55%;
+    width: clamp(2rem, 3vw, 2.75rem);
+    aspect-ratio: 256 / 195;
+    animation: heroButterflyPath 14s ease-in-out infinite;
+  }
+
+  .hero-butterfly img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    animation: heroWing 0.36s steps(1) infinite;
+  }
+  .hero-butterfly img:nth-child(1) { animation-delay: 0s; }
+  .hero-butterfly img:nth-child(2) { animation-delay: -0.12s; }
+  .hero-butterfly img:nth-child(3) { animation-delay: -0.24s; }
+
+  @keyframes heroWing {
+    0%      { opacity: 1; }
+    33.33%  { opacity: 0; }
+    100%    { opacity: 0; }
+  }
+
+  @keyframes heroButterflyPath {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+    25%      { transform: translate3d(-5rem, -1.5rem, 0) rotate(4deg); }
+    50%      { transform: translate3d(-8rem, 0.75rem, 0) rotate(-4deg); }
+    75%      { transform: translate3d(-3rem, -2.25rem, 0) rotate(6deg); }
+  }
+
+  /* Tree stage: trunk + canopy, the sitting character and poppies */
   .hero-tree-stage {
     position: absolute;
     right: clamp(-7rem, -7vw, -2rem);
-    bottom: clamp(-0.75rem, -1vw, 0rem);
-    z-index: 3;
-    width: clamp(19rem, 43vw, 42rem);
-    aspect-ratio: 940 / 998;
-    transform-origin: bottom right;
+    bottom: calc(var(--hero-ground-h) * 0.35);
+    z-index: 4;
+    width: clamp(19rem, 40vw, 38rem);
+    aspect-ratio: 100 / 131;
     pointer-events: auto; /* opt back in through pointer-events:none parent */
     cursor: pointer;      /* show hand cursor over the tree area */
   }
 
   .hero-tree {
     position: absolute;
-    right: 0;
-    bottom: 4rem;
-    z-index: 3;
+    inset: 0;
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 1.25rem 1.75rem rgba(58, 30, 8, 0.16));
+  }
+
+  .hero-trunk {
+    position: absolute;
+    left: 25%;
+    bottom: 0;
+    width: 50%;
+    height: auto;
+    user-select: none;
+  }
+
+  .hero-canopy {
+    position: absolute;
+    left: 0;
+    top: 0;
     width: 100%;
     height: auto;
-    max-height: 100%;
-    filter: drop-shadow(0 1.25rem 1.75rem rgba(58, 30, 8, 0.18));
+    transform-origin: 50% 100%;
     user-select: none;
-    transform-origin: bottom center;
   }
 
   @keyframes treeShimmy {
@@ -251,16 +356,76 @@
     70%       { transform: rotate(2deg); }
   }
 
+  @keyframes heroCanopySway {
+    0%, 100% { transform: rotate(-0.6deg); }
+    50%      { transform: rotate(0.6deg); }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    .hero-canopy {
+      animation: heroCanopySway 6s ease-in-out infinite;
+    }
     .hero-tree-shaking {
       animation: treeShimmy 0.5s ease-in-out;
     }
   }
 
+  /* The character leans on the trunk's left side */
+  .hero-me {
+    position: absolute;
+    right: 58%;
+    bottom: -2%;
+    z-index: 5;
+    width: 58%;
+    aspect-ratio: 800 / 624;
+    pointer-events: none;
+  }
+
+  .hero-me img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    user-select: none;
+  }
+
+  /* Blink frame: masked by the open-eyes frame's alpha, so only the
+     character shows; flashes on for a moment every few seconds. */
+  .hero-me-blink {
+    opacity: 0;
+    -webkit-mask: url("/images/hero/me.webp") center / 100% 100% no-repeat;
+    mask: url("/images/hero/me.webp") center / 100% 100% no-repeat;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-me-blink {
+      animation: heroBlink 5s steps(1) infinite;
+      animation-delay: 1.5s;
+    }
+  }
+
+  @keyframes heroBlink {
+    0%     { opacity: 0; }
+    94%    { opacity: 1; }
+    97%    { opacity: 0; }
+    100%   { opacity: 0; }
+  }
+
+  .hero-poppies {
+    position: absolute;
+    left: 6%;
+    bottom: -3%;
+    z-index: 6;
+    width: 16%;
+    height: auto;
+    user-select: none;
+  }
+
+  /* Falling leaves */
   .hero-leaf-field {
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: 7;
     overflow: visible;
     pointer-events: none;
   }
@@ -269,7 +434,7 @@
     position: absolute;
     top: var(--leaf-top);
     left: var(--leaf-left);
-    width: clamp(4rem, 6vw, 5.5rem);
+    width: clamp(3rem, 4.5vw, 4.25rem);
     height: auto;
     opacity: 0;
     transform-origin: 50% 20%;
@@ -313,60 +478,37 @@
 
   /* Tablet (900px–1024px) */
   @media (max-width: 1024px) {
-    .hero-grass-band {
-      height: min(65%, clamp(15rem, 39vh, 27rem));
-    }
-
     .hero-tree-stage {
-      right: clamp(-28rem, -36vw, -16rem);
-      bottom: 0;
-      height: 100%;
-      width: auto;
+      right: clamp(-20rem, -26vw, -10rem);
+      width: clamp(19rem, 52vw, 34rem);
     }
-
-    .hero-tree {
-      bottom: 0;
+    .hero-pond {
+      right: clamp(12rem, 30vw, 22rem);
     }
   }
 
-  /* Small tablet / large phone (640px–900px) */
+  /* Small tablet / large phone: drop the pond to keep the scene calm */
   @media (max-width: 900px) {
-    .hero-grass-band {
-      height: min(68%, clamp(14rem, 36vh, 24rem));
+    .hero-pond {
+      display: none;
     }
-
     .hero-tree-stage {
-      right: clamp(-24rem, -32vw, -12rem);
-      bottom: 0;
-      height: 100%;
-      width: auto;
-    }
-
-    .hero-tree {
-      bottom: 0;
+      right: clamp(-22rem, -34vw, -10rem);
+      width: clamp(18rem, 60vw, 30rem);
     }
   }
 
   /* Phone (<640px) */
   @media (max-width: 640px) {
-    .hero-grass-band {
-      inset-inline: -8%;
-      height: min(72%, clamp(14rem, 40vh, 26rem));
+    .hero-gradient {
+      --hero-ground-h: clamp(6rem, 16vh, 9rem);
     }
-
     .hero-tree-stage {
-      right: -14rem;
-      bottom: 0;
-      height: 100%;
-      width: auto;
+      right: -11rem;
+      width: 20rem;
     }
-
-    .hero-tree {
-      bottom: 0;
-    }
-
-    .hero-leaf {
-      width: clamp(3rem, 12vw, 4.5rem);
+    .hero-cloud:nth-of-type(3) {
+      display: none;
     }
   }
 
@@ -879,6 +1021,22 @@
   .hero-leaf {
     animation: none !important;
     opacity: 0;
+  }
+  /* Hold the scene still: clouds parked in view, one ripple and one
+     butterfly frame showing, no blink. */
+  .hero-cloud {
+    animation: none !important;
+    transform: translate3d(var(--cloud-rest), 0, 0);
+  }
+  .hero-ripple,
+  .hero-butterfly,
+  .hero-butterfly img,
+  .hero-canopy {
+    animation: none !important;
+  }
+  .hero-ripple:nth-of-type(2),
+  .hero-butterfly img:nth-child(3) {
+    opacity: 1;
   }
   *,
   *::before,
