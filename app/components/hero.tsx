@@ -77,18 +77,71 @@ const fallingLeaves: Array<{ id: string; style: SceneStyle }> = [
   },
 ];
 
+const leafSources = [
+  { src: "/images/hero/leaf-1.webp", width: 256, height: 108 },
+  { src: "/images/hero/leaf-2.webp", width: 256, height: 252 },
+  { src: "/images/hero/leaf-3.webp", width: 231, height: 256 },
+] as const;
+
+const clouds: Array<{ id: string; src: string; width: number; height: number; style: SceneStyle }> = [
+  {
+    id: "puff",
+    src: "/images/hero/cloud-1.webp",
+    width: 800,
+    height: 425,
+    style: {
+      "--cloud-top": "1rem",
+      "--cloud-width": "clamp(7rem, 13vw, 12rem)",
+      "--cloud-duration": "95s",
+      "--cloud-delay": "-20s",
+      "--cloud-rest": "47vw",
+      "--cloud-lift-phone": "5.5rem",
+      "--cloud-rest-phone": "4vw",
+    },
+  },
+  {
+    id: "wisp",
+    src: "/images/hero/cloud-2.webp",
+    width: 800,
+    height: 151,
+    style: {
+      "--cloud-top": "4.5rem",
+      "--cloud-width": "clamp(9rem, 18vw, 16rem)",
+      "--cloud-duration": "130s",
+      "--cloud-delay": "-75s",
+      "--cloud-rest": "27vw",
+      "--cloud-lift-phone": "2.5rem",
+      "--cloud-rest-phone": "24vw",
+    },
+  },
+  {
+    id: "billow",
+    src: "/images/hero/cloud-3.webp",
+    width: 800,
+    height: 411,
+    style: {
+      "--cloud-top": "0.25rem",
+      "--cloud-width": "clamp(9rem, 16vw, 14rem)",
+      "--cloud-duration": "160s",
+      "--cloud-delay": "-120s",
+      "--cloud-rest": "7vw",
+    },
+  },
+];
+
 function spawnLeaf(container: HTMLElement): void {
   const rand = (min: number, max: number) =>
     Math.random() * (max - min) + min;
   const sign = () => (Math.random() < 0.5 ? -1 : 1);
+  const leaf = leafSources[Math.floor(Math.random() * leafSources.length)];
 
   const img = document.createElement("img");
-  img.src = "/images/assets/Leaf.svg";
+  img.src = leaf.src;
   img.className = "hero-leaf hero-leaf-spawned";
   img.setAttribute("aria-hidden", "true");
   img.setAttribute("alt", "");
-  img.width = 97;
-  img.height = 127;
+  img.width = leaf.width;
+  img.height = leaf.height;
 
   img.style.setProperty("--leaf-top", `${rand(15, 35).toFixed(1)}%`);
   img.style.setProperty("--leaf-left", `${rand(38, 62).toFixed(1)}%`);
@@ -135,6 +188,9 @@ export default function Hero() {
 
     function handleShake() {
       if (shakingRef.current || !stage || !leafField) return;
+      // With reduced motion the CSS animations are off, so `animationend`
+      // would never fire to clear the flag or remove the spawned leaves.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       shakingRef.current = true;
 
       // Animate the tree image
@@ -173,45 +229,126 @@ export default function Hero() {
         aria-hidden
         className="hero-scene pointer-events-none absolute inset-0"
       >
-        <div className="hero-grass-band">
+        {clouds.map((cloud) => (
           <Image
-            className="hero-grass"
-            src="/images/assets/Grass.svg"
+            key={cloud.id}
+            className="hero-cloud"
+            src={cloud.src}
             alt=""
-            width={2126}
-            height={483}
-            sizes="100vw"
-            preload
+            width={cloud.width}
+            height={cloud.height}
+            sizes="16rem"
+            style={cloud.style}
           />
-        </div>
+        ))}
 
-        <div className="hero-tree-stage" ref={treeStageRef}>
-          <div className="hero-leaf-field" ref={leafFieldRef}>
-            {fallingLeaves.map((leaf) => (
+        <div className="hero-hills" />
+        <div className="hero-ground" />
+
+        <div className="hero-pond">
+          <Image
+            src="/images/hero/pond.webp"
+            alt=""
+            width={1200}
+            height={514}
+            sizes="20rem"
+          />
+          {[1, 2, 3].map((n) => (
+            <Image
+              key={n}
+              className="hero-ripple"
+              src={`/images/hero/ripples-${n}.webp`}
+              alt=""
+              width={1200}
+              height={514}
+              sizes="20rem"
+            />
+          ))}
+          <div className="hero-butterfly">
+            {[1, 2, 3].map((n) => (
               <Image
-                key={leaf.id}
-                className="hero-leaf"
-                src="/images/assets/Leaf.svg"
+                key={n}
+                src={`/images/hero/butterfly-${n}.webp`}
                 alt=""
-                width={97}
-                height={127}
-                style={leaf.style}
+                width={256}
+                height={195}
+                sizes="3rem"
               />
             ))}
           </div>
+        </div>
+
+        <div className="hero-tree-stage" ref={treeStageRef}>
+          <div className="hero-tree">
+            <Image
+              className="hero-trunk"
+              src="/images/hero/trunk-a.webp"
+              alt=""
+              width={830}
+              height={1200}
+              sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 22rem"
+              preload
+            />
+            <Image
+              className="hero-canopy"
+              src="/images/hero/canopy-a.webp"
+              alt=""
+              width={1124}
+              height={998}
+              sizes="(max-width: 639px) 16rem, (max-width: 1279px) 55vw, 38rem"
+              preload
+            />
+          </div>
+
+          <div className="hero-me">
+            <Image
+              src="/images/hero/me.webp"
+              alt=""
+              width={800}
+              height={624}
+              sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 21rem"
+            />
+            <Image
+              className="hero-me-blink"
+              src="/images/hero/me-blink.webp"
+              alt=""
+              width={800}
+              height={624}
+              sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 21rem"
+            />
+          </div>
 
           <Image
-            className="hero-tree"
-            src="/images/assets/Tree.svg"
+            className="hero-poppies"
+            src="/images/hero/poppies.webp"
             alt=""
-            width={940}
-            height={998}
-            preload
+            width={326}
+            height={400}
+            sizes="6rem"
           />
+
+          <div className="hero-leaf-field" ref={leafFieldRef}>
+            {fallingLeaves.map((leaf, i) => {
+              const source = leafSources[i % leafSources.length];
+              return (
+                <Image
+                  key={leaf.id}
+                  className="hero-leaf"
+                  src={source.src}
+                  alt=""
+                  width={source.width}
+                  height={source.height}
+                  style={leaf.style}
+                />
+              );
+            })}
+          </div>
         </div>
+
+        <div className="hero-ground-front" />
       </div>
 
-      <div className="container-page relative z-10 flex min-h-[72vh] flex-col justify-center py-24 sm:pr-[14rem] md:py-32 md:pr-[22rem] lg:pr-[28rem] pointer-events-none">
+      <div className="container-page relative z-10 flex min-h-[72vh] flex-col justify-center pt-16 pb-(--hero-copy-clear) sm:pt-32 sm:pr-[14rem] md:pr-[22rem] lg:pr-[28rem] pointer-events-none">
         <span className="hero-stagger eyebrow opacity-100 motion-safe:opacity-0 [letter-spacing:0]">
           Hello - I&apos;m {site.name.split(" ")[0]}
         </span>
