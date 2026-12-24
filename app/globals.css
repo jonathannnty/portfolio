@@ -808,7 +808,7 @@
     pointer-events: none;
     font-size: var(--text-sm);
     font-weight: 600;
-    color: #ffffff;
+    color: var(--color-success); /* the plane has gone: this sits on the white card */
   }
 
   .paper-plane-btn .pp-success svg {
