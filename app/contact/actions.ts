@@ -50,6 +50,8 @@ export async function submitContactMessage(
   const name = (formData.get("name") ?? "").toString().trim();
   const email = (formData.get("email") ?? "").toString().trim();
   const message = (formData.get("message") ?? "").toString().trim();
+  // React clears the form after every submit, so errors hand the text back
+  const values = { name, email, message };
 
   // Honeypot: bots tend to fill every field. If this hidden input is
   // populated, fake a success response without actually sending.
@@ -72,6 +74,7 @@ export async function submitContactMessage(
       status: "error",
       message: "Please fix the highlighted fields and try again.",
       fieldErrors,
+      values,
     };
   }
 
@@ -84,6 +87,7 @@ export async function submitContactMessage(
       status: "error",
       message:
         "The contact form isn't fully configured yet. Please email me directly in the meantime.",
+      values,
     };
   }
 
@@ -117,11 +121,13 @@ export async function submitContactMessage(
           status: "error",
           message:
             "Email delivery is not set up yet. Please reach out directly by email for now.",
+          values,
         };
       }
       return {
         status: "error",
         message: "Something went wrong sending your message. Please try again.",
+        values,
       };
     }
 
@@ -134,6 +140,7 @@ export async function submitContactMessage(
     return {
       status: "error",
       message: "Something went wrong sending your message. Please try again.",
+      values,
     };
   }
 }
