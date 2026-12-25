@@ -1,9 +1,9 @@
 /**
  * Professional experiences rendered by the interactive Timeline on /about.
- * Sorted newest-first by sortKey.
+ * They appear in this order: current roles first, then past ones.
  *
- * To add a new experience: append an object to the `experiences` array.
- * Fields marked optional can be omitted.
+ * To add a new experience: put an object where it belongs in the
+ * `experiences` array. Fields marked optional can be omitted.
  */
 
 export type Experience = {
@@ -13,38 +13,98 @@ export type Experience = {
   company: string;
   /** Free-form date range, e.g. "Jun 2024 – Present" or "Summer 2023". */
   period: string;
-  /** Used for sorting; ISO yyyy-mm so "ongoing" roles sort first. */
-  sortKey: string;
   location?: string;
-  /** 1-2 sentence summary shown in the collapsed timeline node. */
+  /** 1-2 sentence summary, the first thing shown when the role is opened. */
   summary: string;
-  /** Bullet list revealed when the node expands. */
+  /** Bullet list under the summary. */
   highlights: string[];
-  /** Technologies used — rendered as chips. */
+  /** Tools used, shown as a list of keywords. */
   stack?: string[];
   /** Optional external link (company page, project showcase, etc). */
   link?: { label: string; href: string };
-  /** Optional images shown in the expanded timeline node. */
+  /** Optional images shown when the role is opened. */
   images?: string[];
 };
 
 export const experiences: Experience[] = [
   {
-    id: "cogsci-research-assistant",
-    role: "Undergraduate Research Assistant",
-    company: "UC San Diego Cognitive Science Department",
-    period: "Jun 2026 – Present",
-    // pinned above the IA role (sortKey 9999-01) to stay at the very top
-    sortKey: "9999-12",
+    id: "ia-dsa",
+    role: "Instructional Assistant",
+    company: "UC San Diego, Computer Science and Engineering",
+    period: "Jan 2026 – Present",
     location: "La Jolla, CA",
     summary:
-      "Core software developer on Chiba Lab's technology team, building data pipelines for a large-scale multimodal study of child development in naturalistic quasi-classroom environments.",
+      "Helps students in data structures, algorithms, and object-oriented design in Java as an Instructional Assistant for Prof. Paul Cao.",
     highlights: [
-      "Core software developer on data collection and preprocessing for Chiba Lab's study of child development in naturalistic classroom environments.",
-      "Write Python scripts for processing pipelines handling time-series physiological data from wearable biosensors.",
-      "Synchronize and integrate multimodal datasets spanning video, behavioral annotations, and physiological signals.",
+      "Debugged code for 100 students and gave written feedback on complexity and OOP design.",
+      "Graded 150 exams and ran 50 code-comprehension interviews over four terms.",
     ],
-    stack: ["Python", "Time-Series Data", "Signal Processing", "Multimodal Data"],
+    stack: ["Java"],
+    link: {
+      label: "UC San Diego CSE",
+      href: "https://cse.ucsd.edu",
+    },
+  },
+  // Waiting for its highlights: fill in two or three, finish the summary, then uncomment.
+  // {
+  //   id: "ia-large-codebases",
+  //   role: "Instructional Assistant, Working with Large Codebases: Traditional and Agentic Software Engineering",
+  //   company: "UC San Diego, Computer Science and Engineering",
+  //   period: "Sep 2026 – Dec 2026",
+  //   location: "La Jolla, CA",
+  //   summary:
+  //     "Instructional Assistant for a fall 2026 course on navigating, debugging, and changing large codebases.",
+  //   highlights: [],
+  //   link: {
+  //     label: "UC San Diego CSE",
+  //     href: "https://cse.ucsd.edu",
+  //   },
+  // },
+  {
+    id: "it-technician",
+    role: "IT Technician",
+    company: "UC San Diego IT Services, Service Desk",
+    period: "Aug 2025 – Present",
+    location: "San Diego, CA",
+    summary:
+      "Resolves IT support tickets for campus users in ServiceNow, using Splunk and Cisco ISE.",
+    highlights: [
+      "Investigates with Splunk and Cisco ISE logs, and tells users what was ruled out when a fix takes time.",
+    ],
+    stack: ["ServiceNow", "Splunk", "Cisco ISE", "Jira", "Confluence"],
+    link: {
+      label: "UC San Diego IT Service Desk",
+      href: "https://blink.ucsd.edu/technology/help-desk/index.html",
+    },
+    images: ["/images/experiences/its-group.jpg"],
+  },
+  {
+    id: "more-therapy-contractor",
+    role: "Applied AI Contractor",
+    company: "More Therapy",
+    period: "Jun 2026 – Present",
+    location: "La Jolla, CA",
+    summary:
+      "Built a pipeline that finds and checks email contacts for treatment organizations.",
+    highlights: [
+      "Built a nine-stage Python pipeline that checks organizations against federal registries before any email is trusted.",
+      "Built an accuracy harness against hand-verified ground truth. A stratified 2026-09-29 pilot measured 97% precision on confirmable contacts (121 of 125, 95% CI 92–99%).",
+    ],
+    stack: ["Python", "pytest", "ZeroBounce API", "NPPES API", "USAspending API"],
+  },
+  {
+    id: "cogsci-research-assistant",
+    role: "Undergraduate Research Assistant, Software and Data Pipelines",
+    company: "UC San Diego, Cognitive Science, Chiba Lab",
+    period: "Jun 2026 – Dec 2026",
+    location: "La Jolla, CA",
+    summary:
+      "Built Python data pipelines and computer vision tools for a cognitive science research lab.",
+    highlights: [
+      "Ran a six-camera 3D pose pipeline.",
+      "Wrote Python pipelines that clean and align time-series sensor data.",
+    ],
+    stack: ["Python", "YOLOv8-pose", "OSNet", "sleap-anipose"],
     link: {
       label: "UC San Diego Cognitive Science",
       href: "https://cogsci.ucsd.edu",
@@ -52,128 +112,62 @@ export const experiences: Experience[] = [
   },
   {
     id: "sdsc-swe-intern",
-    role: "Software Engineer Intern",
-    company: "San Diego Supercomputer Center",
-    period: "Jun 2026 – Present",
-    sortKey: "2026-06",
+    role: "Software Developer Intern",
+    company: "San Diego Supercomputer Center, Research Data Services",
+    period: "Jun 2026 – Aug 2026",
     location: "San Diego, CA",
     summary:
-      "Summer software engineering internship at the San Diego Supercomputer Center (SDSC).",
+      "Software developer intern on a six-person team that deployed an app to SDSC cloud infrastructure.",
     highlights: [
-      "Joined SDSC's engineering team for a summer (June–August) software engineering internship.",
+      "Set up the OpenStack infrastructure and GitLab CI deploys for the team's app, and worked on face-photo consent.",
     ],
+    stack: ["OpenStack", "PostgreSQL", "Node.js", "Express.js"],
     link: {
       label: "San Diego Supercomputer Center",
       href: "https://www.sdsc.edu",
     },
   },
   {
-    id: "ia-dsa",
-    role: "Instructional Assistant — Data Structures & OOD",
-    company: "UC San Diego CSE Department",
-    period: "Jan 2026 – Present",
-    // current role
-    sortKey: "9999-01",
-    location: "La Jolla, CA",
-    summary:
-      "Teaching staff for Prof. Paul Cao across two quarters, supporting 400 students in Data Structures and Object-Oriented Design.",
-    highlights: [
-      "Assisted courses covering Data Structures & Algorithms (linked lists, deques, binary trees, hash tables) and object-oriented design with Java.",
-      "Analyzed and debugged student code across 400 submissions; graded 120 exams over two quarters.",
-      "Held weekly office hours and provided one-on-one debugging support to reinforce conceptual understanding.",
-    ],
-    stack: ["Java", "Algorithms", "Data Structures"],
-    link: {
-      label: "UC San Diego CSE",
-      href: "https://cse.ucsd.edu",
-    },
-  },
-  {
-    id: "it-technician",
-    role: "IT Technician",
-    company: "UC San Diego",
-    // current role
-    period: "Aug 2025 – Present",
-    sortKey: "2025-08",
-    location: "La Jolla, CA",
-    summary:
-      "Tier-1 and Tier-2 technical support for 1,000+ students, faculty, and staff across network, account, and EdTech issues.",
-    highlights: [
-      "Resolved 1,500+ tickets via ServiceNow, using Splunk and Google Admin to investigate logs and troubleshoot authentication errors.",
-      "Assisted with wireless and network-related issues (device onboarding, connectivity failures) using Cisco ISE and DNAC.",
-      "Supported users across Zoom, phone, and ticketing channels for issues spanning network connectivity, account access, and campus platforms.",
-    ],
-    stack: ["ServiceNow", "Cisco ISE", "Cisco DNAC", "Splunk", "Google Admin"],
-    link: {
-      label: "IT Service Desk",
-      href: "https://cse.ucsd.edu",
-    },
-    images: ["/images/experiences/its-group.jpg"],
-  },
-  {
     id: "swe-intern-aimia",
     role: "Software Development Intern",
-    company: "Aimia Career Advisor Services",
+    company: "Aimia",
     period: "Jun 2025 – Sep 2025",
-    sortKey: "2025-06",
     location: "San Diego, CA",
     summary:
-      "Built user-facing components, authentication flows, and a RESTful API backend for a Next.js/React career-advising platform.",
+      "Built features and login flows for a production Next.js and React app on an AI career platform.",
     highlights: [
-      "Designed, developed, and integrated user-facing components and auth flows in a Next.js/React application with responsive UI and session management.",
-      "Managed state and implemented custom React hooks (useState, useEffect, useRouter) across 15+ modules.",
-      "Designed RESTful API services with Express.js, Mongoose, and JWT: defined MongoDB schema, built a backend profile endpoint, and implemented secure CRUD operations.",
+      "Built features and authentication flows from design through deployment.",
+      "Designed REST endpoints with Express.js and MongoDB, secured with JWT.",
     ],
-    stack: ["Next.js", "React", "Express.js", "MongoDB", "Mongoose", "JWT"],
+    stack: ["Next.js", "React", "Express.js", "MongoDB", "JWT"],
   },
   {
     id: "undergrad-researcher",
-    role: "Undergraduate Researcher",
-    company: "UC San Diego CSE Department",
-    period: "Sep 2024 – Jun 2025",
-    sortKey: "2024-09",
+    role: "Undergraduate Research Assistant, Human Activity Recognition (ERSP)",
+    company: "UC San Diego, Computer Science and Engineering, Pannuto Lab",
+    period: "Sep 2024 – May 2025",
     location: "La Jolla, CA",
     summary:
-      "10-month independent research project on audio-based human activity recognition in a 3-person undergraduate team.",
+      "Built Python pipelines and an audio-based labeling system for human activity recognition research.",
     highlights: [
-      "Contributed to developing a novel audio-based system for human activity recognition, enabling efficient, scalable, and device-agnostic data collection.",
-      "Collaborated in a year-long 3-person undergraduate team alongside a graduate student mentor.",
+      "Cut data annotation time by over 70% with an audio-based labeling system.",
+      "Reached 81% accuracy, against 62% for the WISDM benchmark.",
+      "Co-authored HAR-Hero, a paper currently under review at IMWUT.",
     ],
-    stack: ["Python", "Signal Processing", "Machine Learning"],
+    stack: ["Python", "LSTM"],
     link: {
       label: "UC San Diego Early Research Scholars Program",
       href: "https://ersp.ucsd.edu/",
     },
   },
   {
-    id: "marketing-specialist",
-    role: "Marketing Specialist",
-    company: "UC San Diego",
-    period: "Jun 2024 – Jun 2025",
-    sortKey: "2024-06",
+    id: "casp-peer-leader",
+    role: "CASP Peer Leader",
+    company: "Chancellor's Associates Scholars Program, UC San Diego",
+    period: "Sep 2024 – Jun 2025",
     location: "La Jolla, CA",
-    summary:
-      "Designed marketing materials and digital assets for the Student Involvement leadership program, contributing to measurable engagement growth.",
-    highlights: [
-      "Designed marketing materials, newsletters, and digital assets for the Student Involvement leadership program.",
-      "Collaborated with a 4-person student team to facilitate program registration, event scheduling, mailing lists, workshop support, and database management.",
-      "Contributed to a 15.2% participant rate increase and 38.9% newsletter readership rate increase in Fall Quarter year-over-year.",
-    ],
-    stack: ["Canva", "Email Marketing", "Database Management"],
-  },
-  {
-    id: "cse-peer-advisor",
-    role: "CSE Peer Advisor",
-    company: "UC San Diego Chancellor's Associates Scholars Program",
-    period: "Jun 2024 – Jun 2025",
-    sortKey: "2024-06",
-    location: "La Jolla, CA",
-    summary:
-      "Guided 17 Chancellor Associates scholars in Computer Science through academic planning, professional development, and campus support services.",
-    highlights: [
-      "Guided 17 Chancellor Associates scholar students in CS through on-campus support services and peer counseling, achieving an 82% compliance rate with bi-quarterly meetings.",
-      "Advised academic planning and professional development for low-income, first-generation students majoring in Computer Science.",
-    ],
+    summary: "Mentored a cohort of 17 CASP scholars in computer science.",
+    highlights: ["Reached 82% engagement on the bi-quarterly requirement."],
     link: {
       label: "UC San Diego Chancellor's Associates Scholars Program",
       href: "https://casp.ucsd.edu/",
@@ -184,7 +178,6 @@ export const experiences: Experience[] = [
     role: "Undergraduate Teacher Assistant (COSMOS)",
     company: "UC San Diego Jacobs School of Engineering",
     period: "Jun 2024 – Aug 2024",
-    sortKey: "2024-06",
     location: "La Jolla, CA",
     summary:
       "Developed and delivered collegiate-level course content for a 30-student high school STEM cohort at UC San Diego.",
@@ -198,5 +191,20 @@ export const experiences: Experience[] = [
       label: "COSMOS UCSD",
       href: "https://jacobsschool.ucsd.edu/cosmos",
     },
+  },
+  {
+    id: "marketing-specialist",
+    role: "Marketing Specialist",
+    company: "UC San Diego",
+    period: "Jun 2024 – Jun 2025",
+    location: "La Jolla, CA",
+    summary:
+      "Designed marketing materials and digital assets for the Student Involvement leadership program, contributing to measurable engagement growth.",
+    highlights: [
+      "Designed marketing materials, newsletters, and digital assets for the Student Involvement leadership program.",
+      "Collaborated with a 4-person student team to facilitate program registration, event scheduling, mailing lists, workshop support, and database management.",
+      "Contributed to a 15.2% participant rate increase and 38.9% newsletter readership rate increase in Fall Quarter year-over-year.",
+    ],
+    stack: ["Canva", "Email Marketing", "Database Management"],
   },
 ];

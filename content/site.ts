@@ -12,25 +12,27 @@ export type SocialLink = {
 
 export const site = {
   name: "Jonathan Ty",
-  role: "Aspiring Software Engineer",
+  /** One line for search results and link previews. */
   tagline:
-    "Striving to create web experiences that can be scalable and help people!",
+    "CS student at UC San Diego building full-stack web apps with React, Node.js, and AWS.",
   location: "San Diego, California",
   email: "jonathanty42@gmail.com",
 
   bio: [
-    `As an Instructional Assistant in the UC San Diego Computer Science and Engineering 
-    Department, I contribute to teaching Data Structures and Object-Oriented Design courses 
-    led by Professor Paul Cao. My responsibilities include analyzing and debugging student code, 
-    grading exams, and aiding in the delivery of coursework focused on Java programming and 
-    algorithms. Concurrently, I serve as an IT Technician at UC San Diego, where I support a 
-    diverse user base by troubleshooting technical issues, resolving tickets via ServiceNow, 
-    and improving network reliability using tools such as Cisco ISE and DNAC.`,
-    `I am currently pursuing a Bachelor of Science in Computer Science with a minor in Cognitive 
-    Science and Business Economics at UC San Diego, where I am recognized as a Regent's Scholar 
-    and Alan Turing Memorial Scholar. My professional focus aligns with leveraging technical 
-    expertise in algorithm analysis and IT systems to create impactful solutions.`,
+    "I'm a computer science student at UC San Diego, minoring in Cognitive Science and Business Economics. I'm an instructional assistant in data structures and object-oriented design. I've also done research software work in a cognitive science lab. I build web apps with React, Next.js, and Node.js, and I've shipped features at an AI career platform.",
+    "Next, I'm looking for a software engineering internship. I want to build full-stack products and work with experienced engineers, with machine learning and data pipelines as a second focus.",
   ],
+
+  education: {
+    degree: "B.S. in Computer Science",
+    school: "UC San Diego",
+    period: "Sep 2023 – Jun 2027",
+    details: [
+      "Minors: Cognitive Science and Business Economics",
+      "Admitted to the B.S./M.S. program; M.S. in Computer Science expected Jun 2028",
+      "GPA: 3.6",
+    ],
+  },
 
   socials: {
     github: {

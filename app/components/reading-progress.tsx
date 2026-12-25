@@ -1,10 +1,12 @@
 "use client";
 
-import { motion, useSpring, useScroll } from "motion/react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
 
 export default function ReadingProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
+  const { scrollY, scrollYProgress } = useScroll();
+  // A page too short to scroll counts as fully read, which would leave the bar full
+  const progress = useTransform(() => (scrollY.get() > 0 ? scrollYProgress.get() : 0));
+  const scaleX = useSpring(progress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001,

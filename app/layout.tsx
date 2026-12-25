@@ -23,23 +23,23 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-const ben = localFont({
-  src: "../ben.ttf",
-  variable: "--font-ben",
+const knoll = localFont({
+  src: [
+    { path: "./fonts/KnollHand-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/KnollHand-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-knoll",
   display: "swap",
-  weight: "400",
-  style: "normal",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.jonathan-ty.com"),
-  title: {
-    default: `${site.name}`,
-    template: `%s — ${site.name}`,
-  },
+  // A page's title is its own name and nothing more (no template). This one is
+  // for a page that sets none.
+  title: site.name,
   description: site.tagline,
   openGraph: {
-    title: `${site.name} — ${site.role}`,
+    title: site.name,
     description: site.tagline,
     type: "website",
     url: "https://www.jonathan-ty.com",
@@ -62,16 +62,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`js-reveal ${ben.variable} ${nunito.variable} ${jetbrains.variable}`}
+      className={`${knoll.variable} ${nunito.variable} ${jetbrains.variable}`}
     >
       <body className="min-h-dvh flex flex-col" suppressHydrationWarning>
-        {/* No-JS fallback: browsers that never run our IntersectionObserver
-            should still see the reveal content. The hiding rule in
-            globals.css is gated behind `html.js-reveal`, so this override
-            keeps everything visible for crawlers and no-JS users. */}
-        <noscript>
-          <style>{`.reveal{opacity:1 !important;transform:none !important;}`}</style>
-        </noscript>
         {/* Global brushstroke filter — referenced by all .brushed* border pseudo-elements */}
         <svg aria-hidden="true" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
           <defs>

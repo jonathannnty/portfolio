@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import type { SpotifyData } from "@/lib/activity/spotify";
+import { PaintedHeading } from "../painted";
 
-type Props = { data: NonNullable<SpotifyData> };
+type Track = NonNullable<SpotifyData>;
 
 const POLL_MS = 30_000;
 
@@ -19,107 +21,114 @@ function formatRelativeTime(iso: string): string {
   return `${days}d ago`;
 }
 
-export default function SpotifyWidget({ data: initialData }: Props) {
-  const [data, setData] = useState(initialData);
+/** Takes no room until there is a song, then unfolds (.fold in globals.css) and fades from song to song. */
+export default function SpotifyWidget() {
+  const [track, setTrack] = useState<Track | null>(null);
 
   useEffect(() => {
-    const poll = async () => {
+    const ask = async () => {
+      if (document.hidden) return;
       try {
         const res = await fetch("/api/spotify");
-        if (res.ok) setData(await res.json());
+        if (res.status === 200) setTrack(await res.json());
       } catch {
-        // keep showing last known state on network errors
+        // keep showing the last known song on network errors
       }
     };
 
-    const id = setInterval(poll, POLL_MS);
+    ask();
+    const id = setInterval(ask, POLL_MS);
     return () => clearInterval(id);
   }, []);
 
-  const timestamp = data.isPlaying
-    ? "now"
-    : data.playedAt
-    ? formatRelativeTime(data.playedAt)
-    : null;
-
   return (
-    <div className="flex flex-col gap-2 h-full">
-      <p className="font-mono text-[10px] uppercase tracking-widest opacity-50">
-        Spotify Activity
-      </p>
-      <div className="flex-1 flex items-center gap-4 min-w-0 min-h-0">
-        {/* Vinyl record */}
-        <div
-          className={`relative aspect-square h-full max-h-32 flex-none motion-reduce:transition-none ${
-            data.isPlaying
-              ? "animate-spin [animation-duration:3s]"
-              : "opacity-30"
-          }`}
-        >
+    <div className="fold min-w-0" data-open={track !== null}>
+      <div className="relative min-w-0">
+        <AnimatePresence mode="popLayout">
+          {track && (
+            <motion.div
+              key={`${track.songUrl} ${track.isPlaying}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+              className="flex w-full flex-col gap-3"
+            >
+              <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
+                <PaintedHeading text="Spotify Activity" />
+              </h2>
+              <NowPlaying track={track} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function NowPlaying({ track }: { track: Track }) {
+  return (
+    <div className="flex min-w-0 items-center gap-4">
+      {/* Vinyl record */}
+      <div
+        className={`relative h-28 w-28 flex-none ${
+          track.isPlaying ? "animate-spin [animation-duration:3s]" : "opacity-40"
+        }`}
+      >
+        <Image
+          src="/vinyl.png"
+          alt=""
+          aria-hidden="true"
+          fill
+          className="object-contain"
+          sizes="112px"
+        />
+        <div className="absolute inset-1/3 overflow-hidden rounded-full">
           <Image
-            src="/vinyl.png"
+            src={track.albumArt}
             alt=""
             aria-hidden="true"
             fill
-            className="object-contain"
-            sizes="128px"
+            className="object-cover"
+            sizes="64px"
           />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative w-1/3 h-1/3 rounded-full overflow-hidden">
-              <Image
-                src={data.albumArt}
-                alt=""
-                aria-hidden="true"
-                fill
-                className="object-cover"
-                sizes="64px"
-              />
-            </div>
-          </div>
         </div>
+      </div>
 
-        {/* Song info */}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-mono text-[10px] uppercase tracking-widest opacity-50">
-              {data.isPlaying ? "Now playing" : "Last played"}
-            </p>
-            {timestamp && (
-              <p className="font-mono text-[10px] opacity-40 flex-none">
-                {timestamp}
-              </p>
-            )}
-          </div>
+      {/* Song info */}
+      <div className="min-w-0 flex-1 text-sm text-[color:var(--color-fg-muted)]">
+        <p className="truncate text-base font-semibold text-[color:var(--color-fg)]">
           <a
-            href={data.songUrl}
+            href={track.songUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group/title"
+            className="hover:text-[color:var(--color-primary-700)]"
           >
-            <p className="font-display font-semibold text-sm text-[color:var(--color-fg)] truncate transition-colors duration-150 group-hover/title:text-[color:var(--color-primary-700)]">
-              {data.title}
-            </p>
+            {track.title}
           </a>
-          <p className="font-mono text-xs text-[color:var(--color-fg-muted)] truncate">
-            {data.artist}
+        </p>
+        <p className="truncate">{track.artist}</p>
+        {track.playlistName && (
+          <p className="truncate">
+            {track.playlistUrl ? (
+              <a
+                href={track.playlistUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[color:var(--color-primary-700)]"
+              >
+                in: {track.playlistName}
+              </a>
+            ) : (
+              `in: ${track.playlistName}`
+            )}
           </p>
-          {data.playlistName && (
-            <p className="font-mono text-[10px] text-[color:var(--color-fg-subtle)] truncate mt-0.5">
-              {data.playlistUrl ? (
-                <a
-                  href={data.playlistUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors duration-150 hover:text-[color:var(--color-primary-700)]"
-                >
-                  in: {data.playlistName}
-                </a>
-              ) : (
-                `in: ${data.playlistName}`
-              )}
-            </p>
-          )}
-        </div>
+        )}
+        <p className="mt-2 text-[color:var(--color-primary-600)]">
+          {track.isPlaying
+            ? "Playing now"
+            : `Last played${track.playedAt ? ` ${formatRelativeTime(track.playedAt)}` : ""}`}
+        </p>
       </div>
     </div>
   );

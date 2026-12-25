@@ -1,60 +1,50 @@
-"use client";
-
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import Keywords from "./keywords";
+import { ProjectTitle } from "./painted";
+import { PortfolioIcon } from "./portfolio-icon";
 import type { Project } from "@/content/projects";
 
+/**
+ * One compact row. Its title is painted where the list has room; in a narrow
+ * list (.lettering-rows on the list, see globals.css) every row's title is type.
+ */
 export default function ProjectListItem({ project }: { project: Project }) {
-  const inner = (
+  const className = "card group flex items-center gap-4 px-5 py-3.5";
+  const content = (
     <>
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="font-display font-semibold text-[color:var(--color-fg)] truncate transition-colors duration-150 group-hover:text-[color:var(--color-primary-700)]">
-            {project.title}
-          </span>
-          {project.inProgress && (
-            <span className="shrink-0 rounded-full bg-[color:var(--color-accent)]/15 px-2 py-0.5 text-xs font-medium text-[color:var(--color-accent)]">
-              In Progress
-            </span>
-          )}
-        </div>
-        <p className="truncate text-sm text-[color:var(--color-fg-muted)]">
+        <h3 className="font-display text-lg font-bold text-[color:var(--color-fg)] transition-colors duration-150 group-hover:text-[color:var(--color-primary-700)]">
+          <ProjectTitle project={project} size="card" lazy />
+        </h3>
+        <p className="mt-1 line-clamp-2 text-sm text-[color:var(--color-fg-muted)] sm:line-clamp-1">
           {project.tagline}
         </p>
+        {/* Under the text where the row is narrow… */}
+        <Keywords words={project.stack.slice(0, 3)} className="mt-1 lg:hidden" />
       </div>
 
-      <div className="hidden sm:flex flex-wrap gap-1 flex-none">
-        {project.stack.slice(0, 3).map((s) => (
-          <span key={s} className="chip text-xs">
-            {s}
-          </span>
-        ))}
-      </div>
+      {/* …and in their own column, between the text and the date, where there is room */}
+      <Keywords words={project.stack.slice(0, 3)} className="hidden flex-none lg:block" />
 
-      <span className="font-mono text-xs text-[color:var(--color-fg-subtle)] flex-none">
+      <span className="flex-none text-right font-mono text-xs text-[color:var(--color-fg-subtle)]">
+        {project.inProgress && <span className="block">In progress</span>}
         {project.period}
       </span>
 
       {!project.inProgress && (
-        <ArrowUpRight className="h-4 w-4 flex-none text-[color:var(--color-fg-subtle)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        <PortfolioIcon
+          name="arrow-up-right"
+          className="h-4 w-4 flex-none text-[color:var(--color-fg-subtle)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
       )}
     </>
   );
 
-  if (project.inProgress) {
-    return (
-      <div className="card flex items-center gap-4 px-5 py-3.5 opacity-60 cursor-not-allowed">
-        {inner}
-      </div>
-    );
-  }
-
-  return (
-    <Link
-      href={`/projects/${project.slug}`}
-      className="card group flex items-center gap-4 px-5 py-3.5 transition-colors"
-    >
-      {inner}
+  return project.inProgress ? (
+    <div className={`${className} cursor-not-allowed`}>{content}</div>
+  ) : (
+    <Link href={`/projects/${project.slug}`} className={className}>
+      {content}
     </Link>
   );
 }

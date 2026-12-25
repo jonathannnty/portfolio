@@ -17,7 +17,7 @@ export type BlogPost = {
   excerpt: string;
   /** Estimated reading time, e.g. "4 min read". */
   readingTime: string;
-  /** Optional category shown as a chip on the index. */
+  /** Optional category, shown as a keyword. */
   tag?: string;
   body: ReactNode;
 };
@@ -34,7 +34,7 @@ export function P({ children }: { children: ReactNode }) {
 
 export function H2({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mt-10 mb-4 text-2xl font-semibold tracking-tight text-[color:var(--color-fg)]">
+    <h2 className="mt-10 mb-4 text-2xl font-semibold text-[color:var(--color-fg)]">
       {children}
     </h2>
   );
@@ -42,7 +42,7 @@ export function H2({ children }: { children: ReactNode }) {
 
 export function Code({ children }: { children: ReactNode }) {
   return (
-    <code className="rounded-sm bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[0.92em] text-[color:var(--color-primary-800)]">
+    <code className="bg-[color:var(--color-surface-muted)] px-1.5 py-0.5 font-mono text-[0.92em] text-[color:var(--color-primary-800)]">
       {children}
     </code>
   );
@@ -50,7 +50,7 @@ export function Code({ children }: { children: ReactNode }) {
 
 export function Quote({ children }: { children: ReactNode }) {
   return (
-    <blockquote className="my-6 border-l-4 border-[color:var(--color-primary-500)] bg-[color:var(--color-surface-muted)] py-3 pr-4 pl-5 italic text-[color:var(--color-fg-muted)]">
+    <blockquote className="brushed-l my-6 py-1 pl-6 text-[color:var(--color-fg-muted)]">
       {children}
     </blockquote>
   );

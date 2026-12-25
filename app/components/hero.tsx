@@ -3,11 +3,105 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef } from "react";
-import { ArrowRight, Mail } from "lucide-react";
+import { preload } from "react-dom";
 import { site } from "@/content/site";
-import { revealStagger } from "@/lib/anim";
-
+import Lettering from "./lettering";
 type SceneStyle = CSSProperties & Record<`--${string}`, string>;
+
+type MeadowLink = {
+  id: "mailbox" | "envelope" | "github" | "linkedin" | "field-journal";
+  href: string;
+  /**
+   * What assistive technology reads; nothing is written under the picture. The
+   * same word as the nav bar's or the footer's link to the same place.
+   */
+  name: string;
+  /** Leaves the site: opens in a new tab */
+  external?: true;
+  /** File stem under /images/meadow/clear and /grass */
+  stem: string;
+  /** Canvas size of its pictures */
+  width: number;
+  height: number;
+  /**
+   * The box the painted object fills on that canvas: left, top, right, bottom.
+   * Measured with every layer showing, so the mailbox's raised flag is inside it.
+   */
+  paint: [number, number, number, number];
+  /** How wide the canvas is drawn at its widest, on phones and from 640px up */
+  sizes: string;
+  /** Stem of the picture that fades in between the object and its grass */
+  flag?: string;
+};
+
+/**
+ * Painted things in the meadow that open a page, in reading order, which is also
+ * the Tab order. To add one, list it here and give it a place under "Things in
+ * the grass" in globals.css.
+ *
+ * Each is two pictures on one canvas: the object, and the blades of grass in
+ * front of its foot, which part when it is hovered or focused.
+ *
+ * The canvases have wide transparent margins. `paint` is where the object sits
+ * on its canvas (measured from the art), so that the link can be as large as the
+ * object and no larger.
+ */
+const heroObjects: MeadowLink[] = [
+  {
+    id: "mailbox",
+    href: "/contact",
+    name: "Contact",
+    stem: "mailbox",
+    width: 1024,
+    height: 1024,
+    paint: [186, 70, 837, 963],
+    sizes: "(max-width: 639px) 8.3rem, 13rem",
+    flag: "mailbox-new",
+  },
+  {
+    id: "envelope",
+    href: site.socials.email.href,
+    name: "Email",
+    stem: "envelope",
+    width: 1523,
+    height: 1015,
+    paint: [63, 63, 1460, 952],
+    sizes: "(max-width: 639px) 4.8rem, 7.1rem",
+  },
+  {
+    id: "github",
+    href: site.socials.github.href,
+    name: "GitHub",
+    external: true,
+    stem: "github",
+    width: 1284,
+    height: 1125,
+    paint: [52, 53, 1231, 1072],
+    sizes: "(max-width: 639px) 4.3rem, 6.1rem",
+  },
+  {
+    id: "linkedin",
+    href: site.socials.linkedin.href,
+    name: "LinkedIn",
+    external: true,
+    stem: "linkedin",
+    width: 1065,
+    height: 1088,
+    paint: [45, 45, 1020, 1043],
+    // A little more than it is drawn: at its exact width a 1x screen got a soft copy
+    sizes: "(max-width: 639px) 3.9rem, 6.1rem",
+  },
+  {
+    id: "field-journal",
+    href: "/blog",
+    name: "Blog",
+    stem: "field-journal",
+    width: 1024,
+    height: 1024,
+    paint: [65, 203, 960, 821],
+    sizes: "(max-width: 639px) 6.2rem, 9.2rem",
+  },
+];
 
 const fallingLeaves: Array<{ id: string; style: SceneStyle }> = [
   {
@@ -90,12 +184,13 @@ const clouds: Array<{ id: string; src: string; width: number; height: number; st
     width: 800,
     height: 425,
     style: {
-      "--cloud-top": "1rem",
+      "--cloud-top": "11%",
       "--cloud-width": "clamp(7rem, 13vw, 12rem)",
       "--cloud-duration": "95s",
       "--cloud-delay": "-20s",
-      "--cloud-rest": "47vw",
-      "--cloud-lift-phone": "5.5rem",
+      // Parked beside the greeting, wherever that ends
+      "--cloud-rest": "calc(8vw + var(--hello-w) + 0.75rem)",
+      "--cloud-lift-phone": "4rem",
       "--cloud-rest-phone": "4vw",
     },
   },
@@ -105,11 +200,13 @@ const clouds: Array<{ id: string; src: string; width: number; height: number; st
     width: 800,
     height: 151,
     style: {
-      "--cloud-top": "4.5rem",
+      "--cloud-top": "53%",
       "--cloud-width": "clamp(9rem, 18vw, 16rem)",
       "--cloud-duration": "130s",
       "--cloud-delay": "-75s",
       "--cloud-rest": "27vw",
+      // Parked under the greeting, which is half as tall as it is wide
+      "--cloud-rest-top": "calc(var(--hello-y) + var(--hello-w) * 0.5 + 0.5rem)",
       "--cloud-lift-phone": "2.5rem",
       "--cloud-rest-phone": "24vw",
     },
@@ -120,11 +217,12 @@ const clouds: Array<{ id: string; src: string; width: number; height: number; st
     width: 800,
     height: 411,
     style: {
-      "--cloud-top": "0.25rem",
+      "--cloud-top": "45%",
       "--cloud-width": "clamp(9rem, 16vw, 14rem)",
       "--cloud-duration": "160s",
       "--cloud-delay": "-120s",
-      "--cloud-rest": "7vw",
+      // Parked at the window's left edge, short of the greeting
+      "--cloud-rest": "-9vw",
     },
   },
 ];
@@ -160,26 +258,13 @@ function spawnLeaf(container: HTMLElement): void {
  * Hero - the first thing visitors see on the home page.
  */
 export default function Hero() {
-  const rootRef = useRef<HTMLDivElement>(null);
+  // CSS backgrounds, so the browser would only find them after the stylesheet
+  preload("/portfolio-kit/terrain/sky.webp", { as: "image", fetchPriority: "high" });
+  preload("/images/hero/ground.webp", { as: "image", fetchPriority: "high" });
+
   const treeStageRef = useRef<HTMLDivElement>(null);
   const leafFieldRef = useRef<HTMLDivElement>(null);
   const shakingRef = useRef(false);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    // Guard against React StrictMode double-invoke: the data attribute persists
-    // on the DOM node between the two simulated mount cycles, so the second
-    // run sees it and bails out before resetting opacity to 0 again.
-    if (root.hasAttribute("data-hero-animated")) return;
-    root.setAttribute("data-hero-animated", "");
-
-    revealStagger(root.querySelectorAll(".hero-stagger"), {
-      delay: 80,
-      duration: 750,
-      stagger: 70,
-    });
-  }, []);
 
   useEffect(() => {
     const stage = treeStageRef.current;
@@ -224,7 +309,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <div ref={rootRef} className="hero-gradient relative overflow-hidden">
+    <div className="hero-gradient jt-sky relative overflow-hidden">
       <div
         aria-hidden
         className="hero-scene pointer-events-none absolute inset-0"
@@ -243,6 +328,24 @@ export default function Hero() {
         ))}
 
         <div className="hero-hills" />
+        <Image
+          className="hero-far-tree hero-far-tree-wide"
+          src="/images/hero/far-tree-wide.webp"
+          alt=""
+          width={374}
+          height={320}
+          sizes="(max-width: 639px) 7rem, 9rem"
+          loading="eager"
+        />
+        <Image
+          className="hero-far-tree hero-far-tree-round"
+          src="/images/hero/far-tree-round.webp"
+          alt=""
+          width={478}
+          height={520}
+          sizes="(max-width: 639px) 8rem, (max-width: 1279px) 9.5rem, 14rem"
+          loading="eager"
+        />
         <div className="hero-ground" />
 
         <div className="hero-pond">
@@ -307,25 +410,17 @@ export default function Hero() {
               width={800}
               height={624}
               sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 21rem"
+              loading="eager"
             />
             <Image
               className="hero-me-blink"
-              src="/images/hero/me-blink.webp"
+              src="/images/hero/me-eyelids.webp"
               alt=""
               width={800}
               height={624}
               sizes="(max-width: 639px) 11rem, (max-width: 1279px) 30vw, 21rem"
             />
           </div>
-
-          <Image
-            className="hero-poppies"
-            src="/images/hero/poppies.webp"
-            alt=""
-            width={326}
-            height={400}
-            sizes="6rem"
-          />
 
           <div className="hero-leaf-field" ref={leafFieldRef}>
             {fallingLeaves.map((leaf, i) => {
@@ -346,34 +441,80 @@ export default function Hero() {
         </div>
 
         <div className="hero-ground-front" />
+        <Image
+          className="hero-poppies"
+          src="/images/hero/poppies.webp"
+          alt=""
+          width={326}
+          height={400}
+          sizes="5rem"
+        />
       </div>
 
-      <div className="container-page relative z-10 flex min-h-[72vh] flex-col justify-center pt-16 pb-(--hero-copy-clear) sm:pt-32 sm:pr-[14rem] md:pr-[22rem] lg:pr-[28rem] pointer-events-none">
-        <span className="hero-stagger eyebrow opacity-100 motion-safe:opacity-0 [letter-spacing:0]">
-          Hello - I&apos;m {site.name.split(" ")[0]}
-        </span>
+      <h1 className="hero-hello">
+        <Lettering
+          title="Hello, I’m Jonathan"
+          stem="hello"
+          width={2000}
+          height={1000}
+          // The same switch points as the CSS, in rem, so they hold at any text size
+          sizes="(max-width: 39.99rem) 82vw, (max-width: 47.99rem) 52vw, (max-width: 102.3rem) 43vw, 44rem"
+          high
+        />
+      </h1>
 
-        <h1 className="mt-5 max-w-4xl font-display text-4xl font-bold leading-[1.05] tracking-normal text-[color:var(--color-fg)] sm:text-4xl md:text-5xl lg:text-[4rem]">
-          <span className="hero-stagger block opacity-100 motion-safe:opacity-0">
-            {site.role}
-          </span>
-        </h1>
+      <ul className="hero-objects">
+        {heroObjects.map((object) => {
+          const [left, top, right, bottom] = object.paint;
+          // The frame is the painted object; the canvas hangs out of it on every side
+          const frame: SceneStyle = {
+            aspectRatio: `${right - left} / ${bottom - top}`,
+            "--cw": String(object.width / (right - left)),
+            "--cx": String(left / (right - left)),
+            "--cy": String(top / (bottom - top)),
+          };
+          const picture = (className: string, src: string) => (
+            <Image
+              className={className}
+              src={src}
+              alt=""
+              width={object.width}
+              height={object.height}
+              sizes={object.sizes}
+              loading="eager"
+              draggable={false}
+            />
+          );
+          const content = (
+              <span className="hero-object-art" style={frame}>
+                {picture("hero-object-clear", `/images/meadow/clear/${object.stem}.webp`)}
+                {object.flag && picture("hero-object-flag", `/images/meadow/clear/${object.flag}.webp`)}
+                {picture("hero-object-grass", `/images/meadow/grass/${object.stem}.webp`)}
+              </span>
+          );
 
-        <p className="hero-stagger mt-7 max-w-2xl text-lg leading-relaxed text-[color:var(--color-fg-muted)] opacity-100 motion-safe:opacity-0">
-          {site.tagline}
-        </p>
-
-        <div className="hero-stagger pointer-events-auto mt-10 flex flex-wrap items-center gap-4 opacity-100 motion-safe:opacity-0">
-          <Link href="/projects" className="btn-primary">
-            See my work
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link href="/contact" className="btn-ghost">
-            <Mail className="h-4 w-4" />
-            Get in touch
-          </Link>
-        </div>
-      </div>
+          return (
+            <li
+              key={object.id}
+              className={`hero-object hero-object-${object.id}`}
+            >
+              {object.href.startsWith("/") ? (
+                <Link href={object.href} aria-label={object.name}>
+                  {content}
+                </Link>
+              ) : (
+                <a
+                  href={object.href}
+                  aria-label={object.name}
+                  {...(object.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  {content}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

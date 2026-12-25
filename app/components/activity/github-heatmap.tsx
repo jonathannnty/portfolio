@@ -1,4 +1,5 @@
 import type { GitHubData } from "@/lib/activity/github";
+import { PaintedHeading } from "../painted";
 
 type Props = { data: NonNullable<GitHubData> };
 
@@ -16,23 +17,26 @@ const LEGEND_TIERS = [0, 1, 4, 10] as const;
 
 export default function GitHubHeatmap({ data }: Props) {
   return (
-    <div className="flex flex-col gap-2">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-widest opacity-50">
-          GitHub Activity
-        </p>
+    <div className="flex min-w-0 flex-col gap-3">
+      {/* By the middle, not the baseline: the painted title has none. Where the
+          two don't fit side by side the count goes under the title; it never
+          squeezes it. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h2 className="min-w-0 font-display text-xl font-bold text-[color:var(--color-fg)]">
+          <PaintedHeading text="GitHub Activity" />
+        </h2>
         {data.totalThisWeek > 0 && (
-          <p className="font-mono text-[10px] opacity-40">
+          <p className="flex-none text-sm text-[color:var(--color-fg-muted)]">
             {data.totalThisWeek} this week
           </p>
         )}
       </div>
 
-      {/* Heatmap grid */}
+      {/* Heatmap grid: the latest weeks, as many as fit */}
       <div
         className="flex justify-end gap-[3px] overflow-hidden"
-        aria-label="GitHub contribution heatmap"
+        role="img"
+        aria-label="GitHub contributions per day"
       >
         {data.weeks.map((week, wi) => (
           <div key={wi} className="flex flex-col gap-[3px]">
@@ -40,7 +44,7 @@ export default function GitHubHeatmap({ data }: Props) {
               <div
                 key={di}
                 title={`${count} contribution${count !== 1 ? "s" : ""}`}
-                className={`h-[10px] w-[10px] rounded-[2px] ${tier(count)}`}
+                className={`h-[10px] w-[10px] ${tier(count)}`}
               />
             ))}
           </div>
@@ -48,12 +52,15 @@ export default function GitHubHeatmap({ data }: Props) {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-1.5 justify-end">
-        <span className="font-mono text-[9px] opacity-40">Less</span>
+      <div
+        aria-hidden="true"
+        className="flex items-center justify-end gap-1.5 text-xs text-[color:var(--color-fg-muted)]"
+      >
+        Less
         {LEGEND_TIERS.map((n) => (
-          <div key={n} className={`h-[10px] w-[10px] rounded-[2px] ${tier(n)}`} />
+          <span key={n} className={`h-[10px] w-[10px] ${tier(n)}`} />
         ))}
-        <span className="font-mono text-[9px] opacity-40">More</span>
+        More
       </div>
     </div>
   );

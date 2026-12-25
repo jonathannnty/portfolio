@@ -5,97 +5,86 @@ import Timeline from "../components/timeline";
 import CourseworkGrid from "../components/coursework-grid";
 import AwardsGrid from "../components/awards-grid";
 import ResumeViewer from "../components/resume-viewer";
-import RevealProvider from "../components/reveal-provider";
-import AboutIllustration from "../components/illustrations/about-illustration";
-import ExperienceIllustration from "../components/illustrations/experience-illustration";
-import CourseworkIllustration from "../components/illustrations/coursework-illustration";
-import AwardsIllustration from "../components/illustrations/awards-illustration";
+import { PaintedHeading } from "../components/painted";
 import { site } from "@/content/site";
 import { experiences } from "@/content/experiences";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `About ${site.name} — experience, coursework, and awards.`,
+  description: `About ${site.name} — education, experience, coursework, and awards.`,
   openGraph: {
-    title: `About ${site.name}`,
-    description: `About ${site.name} — experience, coursework, and awards.`,
+    title: "About",
+    description: `About ${site.name} — education, experience, coursework, and awards.`,
     url: "/about",
   },
 };
 
 export default function AboutPage() {
-  const sortedExperiences = [...experiences].sort((a, b) =>
-    b.sortKey.localeCompare(a.sortKey),
-  );
+  const { education } = site;
 
   return (
     <>
-      <RevealProvider />
+      <Section title="Who Am I?" titleAs="h1">
+        {/* The photo stands beside the text on wide screens and follows the bio on phones */}
+        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:grid-rows-[auto_auto_1fr]">
+          <div className="max-w-2xl space-y-5">
+            {site.bio.map((paragraph, i) => (
+              <p
+                key={i}
+                className="text-lg leading-relaxed text-[color:var(--color-fg-muted)]"
+              >
+                {paragraph}
+              </p>
+            ))}
+          </div>
 
-      <Section
-        eyebrow="Who am I?"
-        title={`Hello there, I'm ${site.name.split(" ")[0]}.`}
-        illustration={<AboutIllustration />}
-        titleAs="h1"
-      >
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
-          <div className="space-y-8">
-            <div className="max-w-2xl space-y-5">
-              {site.bio.map((paragraph, i) => (
-                <p
-                  key={i}
-                  className="text-lg leading-relaxed text-[color:var(--color-fg-muted)]"
-                >
-                  {paragraph}
-                </p>
+          <figure className="relative mx-auto aspect-[4/5] w-full max-w-[17.5rem] overflow-hidden lg:col-start-2 lg:row-span-3 lg:row-start-1">
+            <Image
+              src="/images/assets/headshot.jpg"
+              alt={`${site.name} headshot`}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes="17.5rem"
+              className="object-cover object-center"
+            />
+          </figure>
+
+          <section aria-labelledby="education-title" className="max-w-2xl">
+            <h2
+              id="education-title"
+              className="font-display text-2xl font-bold text-[color:var(--color-fg)]"
+            >
+              <PaintedHeading text="Education" />
+            </h2>
+            <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <span className="text-lg font-semibold text-[color:var(--color-fg)]">
+                {education.degree}, {education.school}
+              </span>
+              <span className="font-mono text-xs text-[color:var(--color-fg-subtle)]">
+                {education.period}
+              </span>
+            </p>
+            <ul className="mt-2 space-y-1 text-[color:var(--color-fg-muted)]">
+              {education.details.map((detail) => (
+                <li key={detail}>{detail}</li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </section>
 
-          <div className= "mx-auto w-full rounded-[1.9rem] bg-gradient-to-br from-[color:var(--color-primary-200)] via-[color:var(--color-surface)] to-[color:var(--color-primary-300)] p-[1.5px] shadow-[var(--shadow-md)] lg:mx-0">
-            <figure className="relative aspect-[4/5] overflow-hidden rounded-[1.85rem] bg-[color:var(--color-surface)]">
-              <Image
-                src="/images/assets/headshot.jpg"
-                alt={`${site.name} headshot`}
-                fill
-                priority
-                sizes="(min-width: 1024px) 280px, (min-width: 640px) 280px, 80vw"
-                className="object-cover object-center"
-              />
-            </figure>
-          </div>
+          <ResumeViewer />
         </div>
-        <ResumeViewer />
       </Section>
 
-      <Section
-        id="experience"
-        eyebrow="Working Experience"
-        title="Here's a chronological timeline of all my roles I've done!"
-        subtitle="Click any node to see what I worked on, the stack, and a few highlights."
-        illustration={<ExperienceIllustration />}
-        tight
-      >
-        <Timeline items={sortedExperiences} />
+      <Section id="experience" title="Working Experience" tight>
+        <Timeline items={experiences} />
       </Section>
 
-      <Section
-        id="coursework"
-        eyebrow="Coursework I've done"
-        title="What have I studied at UC San Diego?"
-        illustration={<CourseworkIllustration />}
-        tight
-      >
+      <Section id="coursework" title="Coursework" tight>
         <CourseworkGrid />
       </Section>
 
-      <Section
-        id="awards"
-        eyebrow="Awards & honors"
-        title="Recognitions."
-        illustration={<AwardsIllustration />}
-        tight
-      >
+      <Section id="awards" title="Awards & Honors" tight>
         <AwardsGrid />
       </Section>
     </>

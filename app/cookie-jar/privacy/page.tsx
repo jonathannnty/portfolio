@@ -15,15 +15,11 @@ export const metadata: Metadata = {
 
 export default function CookieJarPrivacyPage() {
   return (
-    <Section
-      eyebrow="Cookie Jar"
-      title="Privacy Policy"
-      titleAs="h1"
-    >
+    <Section title="Cookie Jar Privacy Policy" titleAs="h1">
       <div className="max-w-2xl space-y-10 text-[color:var(--color-fg-muted)]">
         <p className="text-sm">
           <span className="font-semibold text-[color:var(--color-fg)]">Last updated:</span> May 26, 2026
-          <span className="mx-3 opacity-30">·</span>
+          <br />
           <span className="font-semibold text-[color:var(--color-fg)]">Developer:</span> Jonathan Ty —{" "}
           <a
             href="mailto:jonathanty42@gmail.com"
@@ -34,7 +30,7 @@ export default function CookieJarPrivacyPage() {
         </p>
 
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[color:var(--color-fg)]">
+          <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
             Overview
           </h2>
           <p className="leading-relaxed">
@@ -45,17 +41,17 @@ export default function CookieJarPrivacyPage() {
         </div>
 
         <div className="space-y-6">
-          <h2 className="font-display text-xl font-semibold text-[color:var(--color-fg)]">
+          <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
             Data collected and stored
           </h2>
 
           <div className="space-y-2">
-            <h3 className="font-display text-base font-semibold text-[color:var(--color-fg)]">
+            <h3 className="font-display text-lg font-bold text-[color:var(--color-fg)]">
               Blocked cookie log
             </h3>
             <p className="leading-relaxed">
               When Cookie Jar blocks a cookie, it records the timestamp, the website domain, and
-              the cookie category (e.g. "tracking", "advertising") in your browser's local storage
+              the cookie category (e.g. &quot;tracking&quot;, &quot;advertising&quot;) in your browser&apos;s local storage
               (<code className="font-mono text-sm">chrome.storage.local</code>). This log never
               leaves your device and is used only to power the Statistics panel within the
               extension.
@@ -63,12 +59,12 @@ export default function CookieJarPrivacyPage() {
           </div>
 
           <div className="space-y-2">
-            <h3 className="font-display text-base font-semibold text-[color:var(--color-fg)]">
+            <h3 className="font-display text-lg font-bold text-[color:var(--color-fg)]">
               Preferences
             </h3>
             <p className="leading-relaxed">
               Your cookie category preferences, mode settings, custom rules, and paused domains are
-              stored in Chrome's sync storage (<code className="font-mono text-sm">chrome.storage.sync</code>).
+              stored in Chrome&apos;s sync storage (<code className="font-mono text-sm">chrome.storage.sync</code>).
               This data syncs across your signed-in Chrome instances so your preferences follow you.
               It is stored and managed entirely by Google Chrome — Cookie Jar does not transmit,
               process, or have server-side access to this data.
@@ -77,7 +73,7 @@ export default function CookieJarPrivacyPage() {
         </div>
 
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[color:var(--color-fg)]">
+          <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
             Data we do NOT collect
           </h2>
           <ul className="space-y-2 leading-relaxed">
@@ -88,7 +84,7 @@ export default function CookieJarPrivacyPage() {
               "No analytics, crash reporting, or telemetry is included.",
             ].map((item) => (
               <li key={item} className="flex gap-3">
-                <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
+                <span className="mt-[0.6rem] h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
                 {item}
               </li>
             ))}
@@ -96,7 +92,7 @@ export default function CookieJarPrivacyPage() {
         </div>
 
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[color:var(--color-fg)]">
+          <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
             Third parties
           </h2>
           <p className="leading-relaxed">
@@ -106,29 +102,29 @@ export default function CookieJarPrivacyPage() {
         </div>
 
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[color:var(--color-fg)]">
+          <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
             Your controls
           </h2>
           <ul className="space-y-3 leading-relaxed">
             <li className="flex gap-3">
-              <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
+              <span className="mt-[0.6rem] h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
               <span>
                 <span className="font-semibold text-[color:var(--color-fg)]">Export / import:</span>{" "}
-                You can export your preferences as a JSON file at any time from the extension's
+                You can export your preferences as a JSON file at any time from the extension&apos;s
                 Settings panel.
               </span>
             </li>
             <li className="flex gap-3">
-              <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
+              <span className="mt-[0.6rem] h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
               <span>
                 <span className="font-semibold text-[color:var(--color-fg)]">Clear log:</span>{" "}
-                The blocked cookie log can be cleared through your browser's extension storage
-                (<code className="font-mono text-sm">chrome://settings/clearBrowserData</code>) or
+                The blocked cookie log can be cleared through your browser&apos;s extension storage
+                (<code className="font-mono text-sm break-all">chrome://settings/clearBrowserData</code>) or
                 by uninstalling the extension.
               </span>
             </li>
             <li className="flex gap-3">
-              <span className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
+              <span className="mt-[0.6rem] h-1.5 w-1.5 flex-none rounded-full bg-[color:var(--color-primary-500)]" />
               <span>
                 <span className="font-semibold text-[color:var(--color-fg)]">Uninstall:</span>{" "}
                 Removing Cookie Jar from Chrome deletes all locally stored data.
@@ -138,18 +134,18 @@ export default function CookieJarPrivacyPage() {
         </div>
 
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[color:var(--color-fg)]">
+          <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
             Changes to this policy
           </h2>
           <p className="leading-relaxed">
-            If this policy changes materially, the "Last updated" date above will be updated.
+            If this policy changes materially, the &quot;Last updated&quot; date above will be updated.
             Continued use of the extension after a change constitutes acceptance of the revised
             policy.
           </p>
         </div>
 
         <div className="space-y-4">
-          <h2 className="font-display text-xl font-semibold text-[color:var(--color-fg)]">
+          <h2 className="font-display text-xl font-bold text-[color:var(--color-fg)]">
             Contact
           </h2>
           <p className="leading-relaxed">

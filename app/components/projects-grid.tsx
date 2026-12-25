@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Search, LayoutGrid, List, X, ChevronDown } from "lucide-react";
+import { useState, useMemo, type ReactNode } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { PortfolioIcon } from "./portfolio-icon";
 import type { Project } from "@/content/projects";
 import ProjectCard from "./project-card";
-import InProgressProjectCard from "./in-progress-project-card";
 import ProjectListItem from "./project-list-item";
 
 type SortKey = "newest" | "oldest" | "complex";
@@ -25,6 +25,8 @@ function initialStatus(persona?: string | null): StatusFilter {
   if (persona === "recruiter") return "completed";
   return "all";
 }
+
+const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
 
 export default function ProjectsGrid({ projects, initialPersona }: Props) {
   const [search, setSearch]               = useState("");
@@ -48,6 +50,8 @@ export default function ProjectsGrid({ projects, initialPersona }: Props) {
     const years = new Set(projects.map((p) => p.sortKey.split("-")[0]));
     return [...years].sort((a, b) => b.localeCompare(a));
   }, [projects]);
+
+  const anyInProgress = projects.some((p) => p.inProgress);
 
   /* Filtered + sorted result */
   const filtered = useMemo(() => {
@@ -109,159 +113,224 @@ export default function ProjectsGrid({ projects, initialPersona }: Props) {
 
   return (
     <div>
-      {/* Persona banner */}
       {personaLabel && (
-        <div className="mb-5 rounded-lg border border-[color:var(--color-primary-200)] bg-[color:var(--color-primary-50)] px-4 py-2.5 text-sm text-[color:var(--color-primary-800)]">
-          {personaLabel}
-        </div>
+        <p className="mb-5 text-sm text-[color:var(--color-fg-muted)]">{personaLabel}</p>
       )}
 
-      <div className="mb-6 space-y-3">
+      <div className="mb-8 space-y-4">
         {/* Search */}
-        <div className="search-wrapper rounded-lg">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--color-fg-subtle)]" />
+        <div className="search-wrapper">
+          <PortfolioIcon name="search" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--color-fg-subtle)]" />
           <input
             type="text"
+            aria-label="Search projects"
             placeholder="Search by title, stack, or keyword…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-lg bg-[color:var(--color-bg)] py-2 pl-9 pr-4 text-md text-[color:var(--color-fg)] placeholder:text-[color:var(--color-fg-subtle)] focus:outline-none border-0"
+            className="w-full border-0 bg-transparent py-2 pr-4 pl-9 text-base text-[color:var(--color-fg)] placeholder:text-[color:var(--color-fg-subtle)] focus:outline-none"
           />
         </div>
 
-        {/* Stack chips */}
-        <div className="flex flex-wrap gap-1.5">
+        {/* Keywords */}
+        <div role="group" aria-label="Filter by keyword" className="flex flex-wrap gap-x-5 gap-y-1">
           {allStacks.map((s) => (
-            <button
-              key={s}
-              onClick={() => toggleStack(s)}
-              className={`filter-chip${selectedStacks.includes(s) ? " active" : ""}`}
-            >
+            <FilterWord key={s} selected={selectedStacks.includes(s)} onClick={() => toggleStack(s)}>
               {s}
-            </button>
+            </FilterWord>
           ))}
         </div>
 
         {/* Controls row */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Status */}
-            <div className="brushed flex rounded-lg overflow-hidden text-sm font-medium">
-              {(["all", "completed", "in-progress"] as StatusFilter[]).map((s) => (
-                <button
-                  key={s}
-                  onClick={() => setStatus(s)}
-                  className={`px-3 py-1.5 transition-colors ${
-                    status === s
-                      ? "bg-[color:var(--color-primary-100)] text-[color:var(--color-primary-800)]"
-                      : "text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)]"
-                  }`}
-                >
-                  {s === "all" ? "All" : s === "completed" ? "Completed" : "In Progress"}
-                </button>
-              ))}
-            </div>
-
-            {/* Year */}
-            <div className="brushed rounded-lg">
-              <select
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(e.target.value)}
-                className="appearance-none rounded-lg bg-[color:var(--color-bg)] py-1.5 pl-3 pr-7 text-sm text-[color:var(--color-fg-muted)] focus:outline-none border-0"
-              >
-                <option value="all">All years</option>
-                {allYears.map((y) => (
-                  <option key={y} value={y}>{y}</option>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {/* Status: only worth a choice while something is in progress */}
+            {anyInProgress && (
+              <div role="group" aria-label="Filter by status" className="flex gap-x-5">
+                {(["all", "completed", "in-progress"] as StatusFilter[]).map((s) => (
+                  <FilterWord key={s} selected={status === s} onClick={() => setStatus(s)}>
+                    {s === "all" ? "All" : s === "completed" ? "Completed" : "In progress"}
+                  </FilterWord>
                 ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[color:var(--color-fg-subtle)]" />
-            </div>
-
-            {hasFilters && (
-              <button
-                onClick={clearAll}
-                className="flex items-center gap-1 text-sm text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-primary-700)]"
-              >
-                <X className="h-3.5 w-3.5" />
-                Clear
-              </button>
+              </div>
             )}
+
+            <PlainSelect
+              label="Year"
+              value={selectedYear}
+              onChange={setSelectedYear}
+              selected={selectedYear !== "all"}
+            >
+              <option value="all">All years</option>
+              {allYears.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </PlainSelect>
+
+            {/* Always in the row, so nothing moves when it shows up */}
+            <button
+              type="button"
+              onClick={clearAll}
+              className={`flex cursor-pointer items-center gap-1 py-1 text-sm text-[color:var(--color-fg-muted)] transition-[color,opacity,visibility] duration-150 hover:text-[color:var(--color-primary-700)] ${
+                hasFilters ? "" : "invisible opacity-0"
+              }`}
+            >
+              <PortfolioIcon name="x" className="h-3.5 w-3.5" />
+              Clear
+            </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Sort */}
-            <div className="brushed rounded-lg">
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortKey)}
-                className="appearance-none rounded-lg bg-[color:var(--color-bg)] py-1.5 pl-3 pr-7 text-sm text-[color:var(--color-fg-muted)] focus:outline-none border-0"
-              >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="complex">Most complex</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 text-[color:var(--color-fg-subtle)]" />
-            </div>
+          {/* Wraps where the two don't fit on one line (a narrow phone with large text) */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <PlainSelect label="Sort" value={sort} onChange={(value) => setSort(value as SortKey)}>
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="complex">Most complex</option>
+            </PlainSelect>
 
             {/* View toggle */}
-            <div className="brushed flex overflow-hidden rounded-lg">
-              <button
-                onClick={() => setView("card")}
-                aria-label="Card view"
-                className={`p-1.5 transition-colors ${
-                  view === "card"
-                    ? "bg-[color:var(--color-primary-50)] text-[color:var(--color-primary-700)]"
-                    : "text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)]"
-                }`}
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => setView("list")}
-                aria-label="List view"
-                className={`p-1.5 transition-colors ${
-                  view === "list"
-                    ? "bg-[color:var(--color-primary-50)] text-[color:var(--color-primary-700)]"
-                    : "text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)]"
-                }`}
-              >
-                <List className="h-4 w-4" />
-              </button>
+            <div role="group" aria-label="View" className="flex gap-1">
+              <ViewButton label="Card view" icon="layout-grid" selected={view === "card"} onClick={() => setView("card")} />
+              <ViewButton label="List view" icon="list" selected={view === "list"} onClick={() => setView("list")} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Result count */}
-      <p className="mb-4 text-sm text-[color:var(--color-fg-subtle)]">
+      <h2 className="sr-only">All projects</h2>
+      <p role="status" className="mb-4 text-sm text-[color:var(--color-fg-subtle)]">
         {filtered.length} project{filtered.length !== 1 ? "s" : ""}
       </p>
 
-      {/* Results */}
-      {filtered.length === 0 ? (
-        <div className="py-16 text-center text-md text-[color:var(--color-fg-muted)]">
-          No projects match your filters.{" "}
-          <button onClick={clearAll} className="text-[color:var(--color-primary-700)] underline">
-            Clear all
-          </button>
+      {/* Results. Projects that leave or arrive fade and the others slide to their new
+          place; the minimum height keeps the filters where they are on short lists. */}
+      <MotionConfig reducedMotion="user" transition={{ duration: 0.25, ease: "easeOut" }}>
+        <div className="relative min-h-[80svh]">
+          <AnimatePresence initial={false} mode="popLayout">
+            {filtered.length === 0 ? (
+              <motion.p
+                key="none"
+                {...FADE}
+                className="w-full py-16 text-center text-[color:var(--color-fg-muted)]"
+              >
+                No projects match your filters.{" "}
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="cursor-pointer text-[color:var(--color-primary-700)] underline underline-offset-4"
+                >
+                  Clear all
+                </button>
+              </motion.p>
+            ) : (
+              <motion.ul
+                key={view}
+                {...FADE}
+                className={
+                  view === "card"
+                    ? "relative grid gap-x-8 gap-y-10 md:grid-cols-2"
+                    : "lettering-rows relative space-y-3"
+                }
+              >
+                <AnimatePresence initial={false} mode="popLayout">
+                  {filtered.map((p, i) => (
+                    <motion.li key={p.slug} layout="position" {...FADE}>
+                      {view === "card" ? <ProjectCard project={p} eager={i < 2} /> : <ProjectListItem project={p} />}
+                    </motion.li>
+                  ))}
+                </AnimatePresence>
+              </motion.ul>
+            )}
+          </AnimatePresence>
         </div>
-      ) : view === "card" ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((p) => (
-            <div key={p.slug} className="reveal">
-              {p.inProgress ? <InProgressProjectCard project={p} /> : <ProjectCard project={p} />}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {filtered.map((p) => (
-            <div key={p.slug} className="reveal">
-              <ProjectListItem project={p} />
-            </div>
-          ))}
-        </div>
-      )}
+      </MotionConfig>
     </div>
+  );
+}
+
+/* ---------- Controls ---------- */
+
+/** One word in a row of filters; the chosen ones are underlined. */
+function FilterWord({
+  selected,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`cursor-pointer py-1 text-sm font-semibold underline decoration-2 underline-offset-4 transition-colors duration-150 ${
+        selected
+          ? "text-[color:var(--color-primary-600)] decoration-current"
+          : "text-[color:var(--color-fg-muted)] decoration-transparent hover:text-[color:var(--color-fg)]"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function PlainSelect({
+  label,
+  value,
+  onChange,
+  selected = false,
+  children,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  selected?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="relative">
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`cursor-pointer appearance-none bg-transparent py-1 pr-5 text-base font-semibold underline decoration-2 underline-offset-4 transition-colors duration-150 ${
+          selected
+            ? "text-[color:var(--color-primary-600)] decoration-current"
+            : "text-[color:var(--color-fg-muted)] decoration-transparent hover:text-[color:var(--color-fg)]"
+        }`}
+      >
+        {children}
+      </select>
+      <PortfolioIcon name="chevron-down" className="pointer-events-none absolute top-1/2 right-0 h-3.5 w-3.5 -translate-y-1/2 text-[color:var(--color-fg-subtle)]" />
+    </div>
+  );
+}
+
+function ViewButton({
+  label,
+  icon,
+  selected,
+  onClick,
+}: {
+  label: string;
+  icon: "layout-grid" | "list";
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={selected}
+      className={`cursor-pointer border-b-2 p-1.5 transition-colors duration-150 ${
+        selected
+          ? "border-current text-[color:var(--color-primary-600)]"
+          : "border-transparent text-[color:var(--color-fg-subtle)] hover:text-[color:var(--color-fg)]"
+      }`}
+    >
+      <PortfolioIcon name={icon} className="h-5 w-5" />
+    </button>
   );
 }

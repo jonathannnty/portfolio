@@ -1,81 +1,74 @@
 "use client";
 
 import { useState } from "react";
-import { Download, ExternalLink, FileText, ChevronDown, ChevronUp } from "lucide-react";
+import { PaintedHeading } from "./painted";
+import { PortfolioIcon } from "./portfolio-icon";
+
+const SRC = "/resume.pdf";
+
+const ACTION =
+  "inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[color:var(--color-primary-700)] underline underline-offset-4 hover:decoration-2";
 
 /**
- * Inline PDF resume viewer.
+ * The resume: open it in a new tab, download it, or unfold it right here.
  *
- * Drop your resume PDF into /public/resume.pdf.
- * The viewer embeds it via <iframe> with a fallback download link
- * for browsers that block inline PDFs.
+ * Drop your resume PDF into /public/resume.pdf. Phones only get the first two,
+ * because their browsers can't scroll a PDF inside a page.
  */
 export default function ResumeViewer() {
-  const [expanded, setExpanded] = useState(false);
-  const src = "/resume.pdf";
+  const [open, setOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false); // no PDF is loaded before that
 
   return (
-    <div className="mt-6 max-w-6xl">
-      <div className="card overflow-hidden p-0">
-        {/* Header bar */}
-        <div className="flex items-center justify-between gap-4 border-b border-[color:var(--color-border)] px-5 py-3">
-          <div className="flex items-center gap-2 text-sm font-medium text-[color:var(--color-fg)]">
-            <FileText className="h-4 w-4 text-[color:var(--color-primary-600)]" />
-            Resume
-          </div>
-          <div className="flex items-center gap-4">
-            <a
-              href={src}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-s text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-primary-700)] transition-colors"
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Open
-            </a>
-            <a
-              href={src}
-              download
-              className="inline-flex items-center gap-1 text-s text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-primary-700)] transition-colors"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Download
-            </a>
-            <button
-              type="button"
-              onClick={() => setExpanded((e) => !e)}
-              aria-expanded={expanded}
-              className="inline-flex items-center gap-1 rounded-md bg-[color:var(--color-primary-50)] px-2.5 py-1 text-s font-medium text-[color:var(--color-primary-700)] hover:bg-[color:var(--color-primary-100)] transition-colors"
-            >
-              {expanded ? (
-                <>Collapse <ChevronUp className="h-3.5 w-3.5" /></>
-              ) : (
-                <>View <ChevronDown className="h-3.5 w-3.5" /></>
-              )}
-            </button>
-          </div>
+    <section id="resume" aria-labelledby="resume-title">
+      {/* By the middle, not the baseline: the painted title has none */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <h2
+          id="resume-title"
+          className="font-display text-2xl font-bold text-[color:var(--color-fg)]"
+        >
+          <PaintedHeading text="Resume" />
+        </h2>
+        {/* One group: on a narrow screen the actions go under the title together */}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a href={SRC} target="_blank" rel="noopener noreferrer" className={ACTION}>
+            Open
+            <PortfolioIcon name="external-link" className="h-3.5 w-3.5" />
+          </a>
+          <a href={SRC} download className={ACTION}>
+            Download
+            <PortfolioIcon name="download" className="h-3.5 w-3.5" />
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setEverOpened(true);
+              setOpen((o) => !o);
+            }}
+            aria-expanded={open}
+            aria-controls="resume-pdf"
+            className={`${ACTION} max-md:hidden noscript:hidden`}
+          >
+            View here
+            <PortfolioIcon
+              name="chevron-down"
+              className={`h-3.5 w-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            />
+          </button>
         </div>
-
-        {/* PDF embed — only rendered when expanded */}
-        {expanded && (
-          <div className="relative w-full" style={{ height: "75vh" }}>
-            <iframe
-              src={`${src}#toolbar=0&navpanes=0`}
-              className="h-full w-full border-0"
-              title="Resume PDF"
-            >
-              {/* Fallback for browsers that block inline PDFs */}
-              <div className="flex flex-col items-center justify-center gap-3 p-10 text-center text-sm text-[color:var(--color-fg-muted)]">
-                <p>Your browser can&apos;t display the PDF inline.</p>
-                <a href={src} download className="btn-primary">
-                  <Download className="h-4 w-4" />
-                  Download Resume
-                </a>
-              </div>
-            </iframe>
-          </div>
-        )}
       </div>
-    </div>
+
+      <div id="resume-pdf" className="fold" data-open={open}>
+        <div>
+          {everOpened && (
+            <iframe
+              src={`${SRC}#toolbar=0&navpanes=0`}
+              title="Resume PDF"
+              className="mt-5 h-[75vh] w-full border border-[color:var(--color-border)]"
+            />
+          )}
+        </div>
+      </div>
+    </section>
   );
 }
