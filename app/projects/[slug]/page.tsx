@@ -2,15 +2,68 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { PortfolioIcon } from "@/app/components/portfolio-icon";
 import CopyLinkButton from "@/app/components/copy-link-button";
+import Keywords from "@/app/components/keywords";
+import { PaintedHeading, ProjectTitle } from "@/app/components/painted";
 import { PhoneCarousel } from "@/app/components/phone-carousel";
 import { CodeBlock } from "@/app/components/code-block";
-import { projects } from "@/content/projects";
+import ProjectHeroTop from "@/app/components/project-hero-top";
+import { projects, type Project } from "@/content/projects";
 import { toSlugId, type Heading } from "@/lib/toc";
 import { ProjectTOCDesktop, ProjectTOCMobile } from "@/app/components/project-toc";
 
 type Params = { slug: string };
+
+/**
+ * What tints a project's header: its picture, blurred and faint, under a moving
+ * grain. Drawn twice: once behind the header, and once more in the strip that
+ * stays behind the nav bar (`again`).
+ */
+function HeroTint({ project, again = false }: { project: Project; again?: boolean }) {
+  return (
+    <>
+      {/* A little larger than its box, so the blur doesn't fade out at the edges.
+          A picture with words in it is blurred until they can't be read. */}
+      <div
+        className={`absolute opacity-25 ${
+          project.heroLettering ? "-inset-20 blur-2xl" : "-inset-4 blur-sm"
+        }`}
+      >
+        {project.heroImage ? (
+          <Image
+            src={project.heroImage}
+            alt=""
+            fill
+            className="object-cover object-top"
+            sizes="100vw"
+            preload={!again}
+            loading={again ? "eager" : undefined}
+          />
+        ) : (
+          <div className="project-hero-placeholder absolute inset-0" />
+        )}
+      </div>
+      {/* Larger than its box too: the grain shifts about, and would show its edge */}
+      <svg
+        className="project-hero-grain absolute -top-[6%] -left-[6%] h-[112%] w-[112%]"
+        aria-hidden="true"
+      >
+        {!again && (
+          <filter id="hero-noise">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.8"
+              numOctaves="4"
+              stitchTiles="stitch"
+            />
+          </filter>
+        )}
+        <rect width="100%" height="100%" filter="url(#hero-noise)" opacity="0.12" />
+      </svg>
+    </>
+  );
+}
 
 export function generateStaticParams(): Params[] {
   return projects.map((p) => ({ slug: p.slug }));
@@ -65,45 +118,16 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="relative">
-      {/* Hero background — spans from top of page through the header */}
+      {/* Hero background — from the top of the window, behind the nav, through the header */}
       <div
         aria-hidden="true"
-        className="project-hero-bg pointer-events-none absolute inset-x-0 top-0 h-[28rem] overflow-hidden"
+        className="project-hero-bg pointer-events-none absolute inset-x-0 -top-(--nav-h) h-[32rem] overflow-hidden"
       >
-        <div className="absolute inset-0 opacity-[0.28] blur-sm">
-          {project.heroImage ? (
-            <Image
-              src={project.heroImage}
-              alt=""
-              fill
-              className="object-cover object-top"
-              sizes="100vw"
-              priority
-            />
-          ) : (
-            <div className="project-hero-placeholder absolute inset-0" />
-          )}
-        </div>
-        <svg
-          className="project-hero-grain absolute inset-0 h-full w-full"
-          aria-hidden="true"
-        >
-          <filter id="hero-noise">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.8"
-              numOctaves="4"
-              stitchTiles="stitch"
-            />
-          </filter>
-          <rect
-            width="100%"
-            height="100%"
-            filter="url(#hero-noise)"
-            opacity="0.12"
-          />
-        </svg>
+        <HeroTint project={project} />
       </div>
+      <ProjectHeroTop>
+        <HeroTint project={project} again />
+      </ProjectHeroTop>
 
       <article className="container-page relative pt-20 pb-24 md:pt-28">
       <div className="flex items-center justify-between">
@@ -111,28 +135,21 @@ export default async function ProjectDetailPage({
           href="/projects"
           className="inline-flex items-center gap-1 text-sm font-medium text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-primary-700)]"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <PortfolioIcon name="arrow-left" className="h-4 w-4" />
           All projects
         </Link>
         <CopyLinkButton />
       </div>
 
       <header className="mt-8 max-w-3xl">
-        <span className="eyebrow">{project.period}</span>
-        <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[color:var(--color-fg)] sm:text-5xl">
-          {project.title}
+        <h1 className="font-display text-4xl font-bold text-balance text-[color:var(--color-fg)] sm:text-5xl">
+          <ProjectTitle project={project} size="page" />
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-[color:var(--color-fg-muted)]">
           {project.tagline}
         </p>
-
-        <div className="mt-6 flex flex-wrap gap-1.5">
-          {project.stack.map((s) => (
-            <span key={s} className="chip">
-              {s}
-            </span>
-          ))}
-        </div>
+        <p className="mt-4 text-sm text-[color:var(--color-fg-muted)]">{project.period}</p>
+        <Keywords words={project.stack} className="mt-2" />
 
         {project.links && project.links.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-3">
@@ -144,8 +161,11 @@ export default async function ProjectDetailPage({
                 rel="noopener noreferrer"
                 className="btn-ghost"
               >
+                {l.href.startsWith("https://github.com/") && (
+                  <PortfolioIcon name="github" className="h-4 w-4" />
+                )}
                 {l.label}
-                <ExternalLink className="h-4 w-4" />
+                <PortfolioIcon name="external-link" className="h-4 w-4" />
               </a>
             ))}
           </div>
@@ -161,21 +181,25 @@ export default async function ProjectDetailPage({
                 <section key={si} className={si > 0 ? "mt-16" : ""}>
                   <div className="flex items-center gap-3 mb-8">
                     <span
-                      className="h-7 w-[3px] flex-shrink-0 rounded-full bg-[color:var(--color-accent)]"
+                      className="h-7 w-[3px] flex-shrink-0 bg-[color:var(--color-accent)]"
                       aria-hidden="true"
                     />
                     <h2
                       id={toSlugId(sec.heading)}
-                      className="font-display text-2xl font-bold tracking-tight text-[color:var(--color-fg)]"
+                      tabIndex={-1}
+                      className="font-display text-2xl font-bold text-balance text-[color:var(--color-fg)]"
                     >
-                      {sec.heading}
+                      {/* Only this one is painted; every other section heading stays type */}
+                      {sec.heading === "Overview" ? <PaintedHeading text="Overview" /> : sec.heading}
                     </h2>
                   </div>
 
                   {sec.subsections.map((subsec, ssi) => (
                     <div key={ssi} className={ssi > 0 ? "mt-10" : ""}>
                       {subsec.heading && (
-                        <span className="eyebrow block mb-3">{subsec.heading}</span>
+                        <h3 className="mb-3 font-display text-xl font-bold text-[color:var(--color-fg)]">
+                          {subsec.heading}
+                        </h3>
                       )}
                       <div className="space-y-4">
                         {subsec.content.map((block, bIdx) => {
@@ -195,7 +219,7 @@ export default async function ProjectDetailPage({
                                 key={bIdx}
                                 className="my-6 brushed-l pl-6 py-1"
                               >
-                                <p className="font-display text-xl font-medium italic leading-relaxed tracking-tight text-[color:var(--color-fg)]">
+                                <p className="font-display text-xl leading-relaxed text-[color:var(--color-fg)]">
                                   {block.text}
                                 </p>
                               </blockquote>
@@ -203,7 +227,7 @@ export default async function ProjectDetailPage({
                           }
                           if (block.type === "list") {
                             return (
-                              <ul key={bIdx} className="my-1 ml-1 space-y-3">
+                              <ul key={bIdx} className="ml-1 space-y-3">
                                 {block.items.map((item, iIdx) => (
                                   <li
                                     key={iIdx}
@@ -221,17 +245,15 @@ export default async function ProjectDetailPage({
                           }
                           if (block.type === "image") {
                             return (
-                              <div key={bIdx} className="brushed my-6 rounded-[var(--radius-lg)]">
-                                <div className="overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-primary-50)]">
-                                  <Image
-                                    src={block.src}
-                                    alt={block.alt}
-                                    width={0}
-                                    height={0}
-                                    sizes="(min-width: 768px) 48rem, 100vw"
-                                    className="h-auto w-full"
-                                  />
-                                </div>
+                              <div key={bIdx} className="brushed my-6 bg-[color:var(--color-primary-50)]">
+                                <Image
+                                  src={block.src}
+                                  alt={block.alt}
+                                  width={block.width}
+                                  height={block.height}
+                                  sizes="(min-width: 768px) 48rem, 100vw"
+                                  className="h-auto w-full"
+                                />
                               </div>
                             );
                           }
@@ -240,13 +262,8 @@ export default async function ProjectDetailPage({
                           }
                           if (block.type === "codeBlock") {
                             return (
-                              <div key={bIdx} className="my-6 overflow-hidden rounded-[var(--radius-lg)] border border-neutral-700/50">
-                                <div className="flex items-center gap-1.5 border-b border-neutral-700/50 bg-neutral-800 px-4 py-2.5">
-                                  <span className="h-3 w-3 rounded-full bg-[#FF5F57]" aria-hidden="true" />
-                                  <span className="h-3 w-3 rounded-full bg-[#FFBD2E]" aria-hidden="true" />
-                                  <span className="h-3 w-3 rounded-full bg-[#28C840]" aria-hidden="true" />
-                                  <span className="ml-2 font-mono text-xs text-neutral-400">{block.language}</span>
-                                </div>
+                              <div key={bIdx} className="my-6 bg-neutral-800">
+                                <p className="px-5 py-2.5 font-mono text-xs text-neutral-400">{block.language}</p>
                                 <CodeBlock code={block.code} language={block.language} />
                               </div>
                             );
@@ -276,22 +293,21 @@ export default async function ProjectDetailPage({
             <div className="mt-14 max-w-4xl">
               <h2
                 id="gallery"
-                className="font-display text-xl font-semibold tracking-tight text-[color:var(--color-fg)] mb-5"
+                tabIndex={-1}
+                className="mb-5 font-display text-2xl font-bold text-[color:var(--color-fg)]"
               >
-                Gallery
+                <PaintedHeading text="Gallery" />
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {project.images.map((src, i) => (
-                  <div key={i} className="brushed rounded-[var(--radius-lg)]">
-                    <div className="relative aspect-video overflow-hidden rounded-[var(--radius-lg)] bg-[color:var(--color-primary-50)]">
-                      <Image
-                        src={src}
-                        alt={`${project.title} screenshot ${i + 1}`}
-                        fill
-                        className="object-cover"
-                        sizes="(min-width: 1024px) 45vw, (min-width: 640px) 50vw, 100vw"
-                      />
-                    </div>
+                  <div key={i} className="brushed aspect-video bg-[color:var(--color-primary-50)]">
+                    <Image
+                      src={src}
+                      alt={`${project.title} screenshot ${i + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="(min-width: 1024px) 45vw, (min-width: 640px) 50vw, 100vw"
+                    />
                   </div>
                 ))}
               </div>

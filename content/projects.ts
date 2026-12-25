@@ -10,7 +10,7 @@ export type ContentBlock =
   | { type: "paragraph"; text: string }
   | { type: "pullQuote"; text: string }
   | { type: "list"; items: string[] }
-  | { type: "image"; src: string; alt: string }
+  | { type: "image"; src: string; alt: string; width: number; height: number }
   | { type: "imageCarousel"; images: { src: string; alt: string }[]; variant?: "phone" | "wide" }
   | { type: "codeBlock"; language: string; code: string };
 
@@ -33,23 +33,25 @@ export type Project = {
   period: string;
   /** Sort key — ISO yyyy-mm so newest projects surface first. */
   sortKey: string;
-  /** Short tags shown on the card (languages, frameworks). */
+  /** Keywords, most important first. Cards show the first four. */
   stack: string[];
   /** Optional links — repo, live demo, writeup. */
   links?: { label: string; href: string }[];
   /** Full writeup, one paragraph per array entry. */
   body: string[];
-  /** Whether to show this on the home page "featured work" strip. */
-  featured?: boolean;
   /** Thumbnail image path shown on project cards (relative to /public). */
   thumbnail?: string;
+  /** Words written on the card in place of a missing thumbnail, joined by arrows. */
+  cover?: string[];
   /** Gallery images shown on the detail page (relative to /public). */
   images?: string[];
   /** Full-bleed background image for the project page hero area (relative to /public). */
   heroImage?: string;
+  /** The header picture has words in it: it is blurred until they can't be read behind the title. */
+  heroLettering?: boolean;
   /** Structured write-up sections. When present, replaces the flat body array. */
   sections?: ProjectSection[];
-  /** When true the card shows an "In Progress" overlay and blocks navigation. */
+  /** When true the card says "In progress" and isn't a link. */
   inProgress?: boolean;
 };
 
@@ -63,16 +65,10 @@ export const projects: Project[] = [
     sortKey: "2026-03",
     stack: ["Python", "Git", "Tkinter", "Testing", "UI/UX", "GitHub Copilot"],
     body: [
-      "For a team project in computational linguistics, we built a source-control sidebar feature for Python's IDLE integrated development environment. The goal was to give Python developers native diff visibility and version control context without leaving the editor.",
-      "I specialized in the diff visualization layer, implementing line-by-line syntax highlighting for added/removed/modified code, plus a gutter UI with contextual markers (±). This required tight integration with IDLE's split-view architecture and careful handling of viewport synchronization to keep line numbers aligned across panes.",
-      "I also owned test coverage for the split-view diff behavior, ensuring marker accuracy, synchronization correctness, and edge cases around empty diffs and large files. My commits concentrated on user-facing clarity — making it obvious what changed and why — while the core git engine and sidebar scaffolding were handled by teammates.",
+      "For a team project in CSE 190, a course on large codebases, we built a source-control sidebar feature for Python's IDLE integrated development environment. The goal was to give Python developers native diff visibility and version control context without leaving the editor. The sidebar also has buttons to stage, unstage, commit, and push.",
+      "I specialized in the diff visualization layer, implementing line-by-line syntax highlighting for added/removed/modified code, plus a gutter UI with contextual markers (±). This required tight integration with IDLE's split-view architecture and careful handling of viewport synchronization to keep the +/- markers aligned as both panes scroll.",
+      "I also wrote 9 of the 14 split-view tests, covering live highlighting, changes within a line, undo and redo, and the gutter markers. My commits concentrated on user-facing clarity — making it obvious what changed and why — while the core git engine and sidebar scaffolding were handled by teammates.",
       "The project followed a branch-heavy workflow with parallel feature streams that converged in the final integration phase. The work shipped as a functional prototype ready for demo.",
-    ],
-    links: [
-      {
-        label: "GitHub Repository",
-        href: "https://github.com/jontan3/group-project-team-super-cool-heh",
-      },
     ],
     thumbnail: "/images/idle/thumbnail.png",
     heroImage: "/images/idle/thumbnail.png",
@@ -83,7 +79,7 @@ export const projects: Project[] = [
     tagline:
       "Extending San Diego's civic reporting app to the students who walk past the potholes every morning.",
     period: "June 2026",
-    sortKey: "2026-04",
+    sortKey: "2026-06",
     stack: ["UX Research", "User Interviews", "Figma", "Prototyping"],
     links: [
       // {
@@ -345,6 +341,8 @@ export const projects: Project[] = [
                 type: "image",
                 src: "/images/cogs127/1.png",
                 alt: "Before and after comparison of the reports feed screen, showing a shift from a dense text list to an image-forward card layout with engagement tools",
+                width: 2880,
+                height: 1620,
               },
               {
                 type: "paragraph",
@@ -363,6 +361,8 @@ export const projects: Project[] = [
                 type: "image",
                 src: "/images/cogs127/2.png",
                 alt: "Before and after comparison of the track progress screen, showing a shift from an undifferentiated list to a status-organized view with past and closed report categories",
+                width: 2880,
+                height: 1620,
               },
               {
                 type: "paragraph",
@@ -467,11 +467,10 @@ export const projects: Project[] = [
     slug: "cookie-jar",
     title: "Cookie Jar",
     tagline:
-      "A Chrome extension that blocks tracking cookies and rejects cookie banners for you — built after a designathon judge said she'd be our first customer.",
+      "A Chrome extension that deletes tracking cookies and rejects cookie banners where it can — built after a designathon judge said she'd be our first customer.",
     period: "May 2026",
     sortKey: "2026-05",
     stack: ["JavaScript", "Chrome APIs", "Manifest V3", "HTML/CSS", "Playwright", "Figma"],
-    featured: true,
     links: [
       {
         label: "Chrome Web Store",
@@ -485,6 +484,7 @@ export const projects: Project[] = [
     body: [],
     thumbnail: "/images/cookiejar/Cookie Jar Small promo tile.png",
     heroImage: "/images/cookiejar/Cookie Jar Small promo tile.png",
+    heroLettering: true,
     sections: [
       {
         heading: "Overview",
@@ -535,18 +535,18 @@ export const projects: Project[] = [
                 variant: "wide",
                 images: [
                   { src: "/images/cookiejar/2.png", alt: "Toggle Cookies — set your cookie preferences with session, authentication, analytics, and functional cookie controls" },
-                  { src: "/images/cookiejar/4.png", alt: "Cookie Consent Banners — automatically selects \"Reject all\" on consent dialogs, with a fallback that hides Accept all and Manage preferences overlays" },
+                  { src: "/images/cookiejar/4.png", alt: "Consent Banner Suppression — an older version of Cookie Jar that hid \"Accept all/Manage preferences\" overlays automatically" },
                   { src: "/images/cookiejar/3.png", alt: "Cookie Statistics — see exactly what has been blocked across your entire browsing history" },
                   { src: "/images/cookiejar/1.png", alt: "Customize Rules — fine-tune per-domain and per-cookie blocking rules" },
                 ],
               },
               {
                 type: "paragraph",
-                text: "Cookie Jar sorts every cookie a site sets into eight categories. Four are allowed by default because sites need them to work: necessary, session, authentication, and functional. Four are blocked by default: analytics, tracking, advertising, and third-party.",
+                text: "Cookie Jar sorts every cookie a site sets into seven categories. Four are kept by default because sites need them to work: necessary, session, authentication, and functional. Three are deleted by default: analytics, tracking, and advertising. Cookies it doesn't recognize are kept.",
               },
               {
                 type: "paragraph",
-                text: "It matches cookie names against a pattern library covering 50+ frameworks and platforms. A service worker catches cookies as they're set, including ones written by JavaScript, and blocks them based on your settings. You can override any category, pause the extension on one site, or switch between a single toggle and full per-category control.",
+                text: "It matches cookie names against a pattern library covering 50+ frameworks and platforms. A service worker notices cookies as they're set, including ones written by JavaScript, and deletes the ones you don't want, usually a few seconds later. Necessary, session, and authentication cookies are locked so you stay signed in. You can change the other four categories with simple switches or one by one, or pause the extension on one site.",
               },
             ],
           },
@@ -555,11 +555,20 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "Most sites show their cookie banner through a consent management platform like OneTrust, CookieBot, or TrustArc. Cookie Jar opens that banner and clicks \"Reject\" for you, so you're opted out of non-essential cookies without touching it. It uses DuckDuckGo's open-source autoconsent engine (MPL-2.0), bundled with the extension, which ships about 1,600 rules for consent platforms and site-specific banners. Everything runs in your browser: no remote code is loaded, and nothing about the sites you visit is collected.",
+                text: "Most sites show their cookie banner through a consent management platform like OneTrust, CookieBot, or TrustArc. Cookie Jar opens that banner and clicks \"Reject\" where the banner offers it, so you're opted out of non-essential cookies without touching it. It uses DuckDuckGo's open-source autoconsent engine (MPL-2.0), bundled with the extension, which ships about 1,600 rules for consent platforms and site-specific banners. Everything runs in your browser: no remote code is loaded, and nothing about the sites you visit is collected.",
               },
               {
                 type: "paragraph",
-                text: "When the engine doesn't recognize a banner, or you turn auto-reject off, Cookie Jar falls back to hiding it with CSS. Before auto-reject existed, that hiding approach cleared the banner on all 31 sites I tested, which meant handling banners inside iframes, shadow DOM, and late-loading scripts, plus a few site-specific selectors.",
+                text: "When the engine doesn't recognize a banner, or you turn auto-reject off, Cookie Jar leaves it for you to answer. A recognized banner with no way to reject may be hidden, or closed with the button it has. Before auto-reject existed, Cookie Jar hid banners with CSS. That cleared the banner on all 31 sites I tested, which meant handling banners inside iframes, shadow DOM, and late-loading scripts, plus a few site-specific selectors.",
+              },
+            ],
+          },
+          {
+            heading: "When it steps back",
+            content: [
+              {
+                type: "paragraph",
+                text: "Cookie Jar holds still while you sign in and while a tab is in a call or full screen. If a site keeps reloading or redirecting right after Cookie Jar acts, the extension pauses itself there and tells you why. If a page still looks wrong, the \"Something broken?\" button pauses the site, offers a reload, and helps you report it. Nothing is sent until you choose to.",
               },
             ],
           },
@@ -572,7 +581,7 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "Cookie Jar runs on Manifest V3, so a service worker does the background work instead of a persistent background page. The logic lives in three places: a classifier that maps cookie names and domains to categories, a service worker that intercepts cookies as they're set, and a content script that handles banners on the page.",
+                text: "Cookie Jar runs on Manifest V3, so a service worker does the background work instead of a persistent background page. The logic lives in three places: a classifier that maps cookie names and domains to categories, a service worker that deletes cookies and decides when to act, and the autoconsent engine, which answers banners on the page. My own content script only reads the page.",
               },
             ],
           },
@@ -603,7 +612,7 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "In November 2026 I moved autoconsent from v14 to v18 for Cookie Jar v1.1.2. The new version doubled the rule set, from 771 to 1,606 rules, but dropped the cosmetic filter list I'd relied on for banners no rule matched. I replaced it by listening for the engine's \"nothing detected\" report and running the CSS fallback on just that frame.",
+                text: "In November 2026 I moved autoconsent from v14 to v18 for Cookie Jar v1.1.2. The new version doubled the rule set, from 771 to 1,606 rules, but dropped the cosmetic filter list I'd relied on for banners no rule matched. I replaced it by listening for the engine's \"nothing detected\" report and running my old CSS hiding on just that frame. That didn't last. The hiding matched anything labeled like a cookie banner, so a wrong guess could break a page. I took it out in v1.2.0, in December 2026, and banners no rule matches now stay for you to answer.",
               },
             ],
           },
@@ -616,7 +625,7 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "The design came out of a 24-hour sprint, so some decisions were made fast. The popup holds up. The full-page view grew as features piled on and now tries to do too much at once. I'd rework its information architecture before adding anything else, ideally before the user base grows enough to make that disruptive.",
+                text: "The design came out of a 24-hour sprint, so some decisions were made fast. The full-page view grew as features piled on, until it tried to do too much at once and settings lived in four places. In v1.2.0 I rebuilt it as five sections, with every setting in one of them, and gave the popup a status line and three switches. Next time I'd work out that structure before adding features.",
               },
               {
                 type: "paragraph",
@@ -629,127 +638,13 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "portfolio-website",
-    title: "Portfolio Website",
-    tagline: "Next.js + anime.js portfolio built using Claude plugins.",
-    period: "Ongoing",
-    sortKey: "2026-04",
-    stack: ["Next.js", "React", "Tailwind", "anime.js", "Claude"],
-    featured: true,
-    links: [
-      {
-        label: "GitHub Repository",
-        href: "https://github.com/jonathannnty/portfolio.git",
-      },
-    ],
-    heroImage: "/images/portfolio/thumbnail.png",
-    body: [],
-    thumbnail: "/images/portfolio/thumbnail.png",
-    sections: [
-      {
-        heading: "Overview",
-        subsections: [
-          {
-            content: [
-              {
-                type: "paragraph",
-                text: "I wanted a portfolio that felt built rather than assembled — no templates, no off-the-shelf component library, nothing that a thousand other developers also shipped this month. The whole site is designed and coded from scratch using Next.js App Router, Tailwind, and anime.js v4, with Claude Code doing a significant portion of the implementation work alongside me.",
-              },
-              {
-                type: "paragraph",
-                text: "Most of the interesting decisions weren't about what to build, but how to build it in a way that stays maintainable. Rather than writing prose in MDX files or a CMS, all project and experience content lives in TypeScript data files — strongly typed, colocated, and editable without a build step or a login.",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Design System",
-        subsections: [
-          {
-            content: [
-              {
-                type: "paragraph",
-                text: "Everything on the site flows from a single color token system defined in globals.css. The palette is built around a green center — from --color-primary-50 through --color-primary-900 — and every accent, border, and interactive state pulls from that range rather than hardcoding hex values. Switching themes or repainting the whole site means changing one place.",
-              },
-              {
-                type: "paragraph",
-                text: "Typography uses three fonts with intentional roles: Ben (a custom display TTF) handles headings and large type, Nunito Sans covers body and UI text, and JetBrains Mono is reserved for code, eyebrows, and timestamps. All three are injected as CSS variables from the root layout and mapped to Tailwind utility classes — font-display, font-sans, font-mono. Ben especially tends to fall apart at small sizes, so it's kept strictly for display use.",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Motion & Interactions",
-        subsections: [
-          {
-            content: [
-              {
-                type: "paragraph",
-                text: "All animation runs through anime.js v4, not CSS transitions or Framer Motion. The tradeoff is that anime.js requires a bit more setup, but the payoff is fine-grained control over easing, staggering, and sequence timing that CSS can't cleanly express. Scroll-triggered reveals use IntersectionObserver to fire staggered entrance animations as elements enter the viewport, keeping the initial page load fast.",
-              },
-              {
-                type: "paragraph",
-                text: "The reading progress bar at the top of long pages uses Motion's useScroll and useSpring hooks — a spring-linked animation that follows scroll position with a small amount of lag, which makes it feel physical rather than mechanical. The hero scene has falling leaves that drift across the background using CSS custom properties set per-element for position, drift distance, spin angle, and duration — each leaf is animated with different values to avoid the look of a looping sprite.",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Content Architecture",
-        subsections: [
-          {
-            content: [
-              {
-                type: "paragraph",
-                text: "Project writeups are stored in content/projects.ts as typed TypeScript objects rather than markdown files. Each project can use either a flat body array of paragraphs or a structured sections tree made up of ProjectSection and ProjectSubsection objects containing ContentBlock entries — paragraphs, pull quotes, bullet lists, inline images, and code blocks. Adding a new content type means adding one union variant to ContentBlock and one rendering case in the page component.",
-              },
-              {
-                type: "paragraph",
-                text: "Long project pages automatically get a sticky table of contents on desktop and a collapsible dropdown on mobile. The TOC tracks the active section using IntersectionObserver — each section heading gets a slug ID derived from its text, and the TOC highlights whichever one is currently closest to the top of the viewport. No external library, just about 80 lines in project-toc.tsx.",
-              },
-            ],
-          },
-          {
-            heading: "Code highlighting",
-            content: [
-              {
-                type: "paragraph",
-                text: "Code blocks use Shiki for server-side syntax highlighting — it runs at render time in a Server Component and outputs pre-colored HTML, so the client gets zero additional JavaScript for syntax highlighting. The highlighter singleton lives on globalThis to survive Next.js hot-module reloads in development without spinning up a new instance on every save.",
-              },
-            ],
-          },
-        ],
-      },
-      {
-        heading: "Backend & Infrastructure",
-        subsections: [
-          {
-            content: [
-              {
-                type: "paragraph",
-                text: "The contact form is a Next.js server action — no separate API route, no third-party form service, no client-side secrets. The action validates the submission and hands it off to Resend for delivery. Error and success states are handled with useFormState on the client, which means the form stays functional even without JavaScript.",
-              },
-              {
-                type: "paragraph",
-                text: "All pages are statically generated at build time. Dynamic project and blog routes use generateStaticParams to pre-render every slug. The sitemap at /sitemap.xml is generated automatically from the projects and blog content arrays, with new entries appearing as soon as a project is added to the data file. Vercel Analytics and Speed Insights are wired in to track Core Web Vitals in production.",
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
     slug: "audio-har-data-collection",
     title: "Audio-Based Human Activity Recognition",
     tagline:
       "Comparing annotation methods for IMU-based activity data — and finding the labeling pipeline matters more than the model.",
-    period: "June 2025",
+    period: "May 2025",
     sortKey: "2025-05",
-    stack: ["Python", "PyTorch", "LSTM", "Android", "MIDI/YAML", "MoviePy"],
+    stack: ["Python", "TensorFlow/Keras", "CNN", "Android", "MIDI/YAML", "MoviePy"],
     body: [],
     thumbnail: "/images/audio-har/thumbnail.png",
     heroImage: "/images/audio-har/thumbnail.png",
@@ -772,6 +667,10 @@ export const projects: Project[] = [
               {
                 type: "paragraph",
                 text: "UCSD’s Early Research Scholars Program placed me in Pat Pannuto’s embedded systems lab for a year. Our team worked on a problem that doesn’t get as much attention as it should: human activity recognition models need large labeled datasets to train well, and the standard methods for building those datasets are slow and hard to scale.",
+              },
+              {
+                type: "paragraph",
+                text: "I co-authored HAR-Hero, a paper currently under review at IMWUT.",
               },
             ],
           },
@@ -882,7 +781,7 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "The audio approach achieved 81% validation accuracy on the CNN classifier — higher than both the button-based method and the standard baseline. It also had the lowest labeling time of the three, since the alignment step is mostly automated rather than manual.",
+                text: "The audio approach achieved 81% validation accuracy on the CNN classifier, against 56% for the button-based method and 62% for the WISDM benchmark. It also cut annotation time by over 70%, since the alignment step is mostly automated rather than manual.",
               },
               {
                 type: "paragraph",
@@ -948,11 +847,11 @@ export const projects: Project[] = [
             content: [
               {
                 type: "paragraph",
-                text: "For COGS 108 (Data Science in Practice), my team of five investigated whether the density of fast food franchises across U.S. states could predict voting outcomes in the 2024 presidential election. We collected location data for 11 major chains — from Arby's to Starbucks — normalized everything per 100,000 residents, and ran statistical tests and a logistic regression classifier against county-level election results. The model achieved 81% accuracy across 50 randomized cross-validation runs, with a p-value under 0.000001.",
+                text: "For COGS 108 (Data Science in Practice), my team of five investigated whether the density of fast food franchises across U.S. states could predict voting outcomes in the 2024 presidential election. We collected location data for 11 major chains — from Arby's to Starbucks — normalized everything per 100,000 votes cast, and ran statistical tests and a logistic regression classifier against county-level election results summed by state. The model achieved 81% accuracy across 50 randomized cross-validation runs, with a p-value under 0.000001.",
               },
               {
                 type: "paragraph",
-                text: "The headline: it isn't fast food density overall that correlates with voting — it's which chains are where. Arby's, Wendy's, Chick-fil-A, KFC, and Domino's cluster in Republican-leaning states. Dunkin' Donuts and Starbucks skew Democratic. McDonald's and Chipotle sit in the middle and don't predict much of anything.",
+                text: "The headline: it isn't fast food density overall that correlates with voting — it's which chains are where. Arby's, Wendy's, Subway, Taco Bell, Chick-fil-A, KFC, and Domino's cluster in Republican-leaning states. Dunkin' Donuts skews Democratic. Starbucks and Chipotle lean the same way but just miss statistical significance, and McDonald's doesn't predict much of anything.",
               },
             ],
           },
@@ -1007,24 +906,25 @@ export const projects: Project[] = [
         heading: "Data",
         subsections: [
           {
-            heading: "12 datasets, two collection methods",
+            heading: "12 datasets, three collection methods",
             content: [
               {
                 type: "paragraph",
-                text: "Getting the data required two approaches. Some chains had clean Kaggle datasets we could load directly — Wendy's, McDonald's (via a CSUN research table), Starbucks, and Subway. The rest required web scraping the chains' official location pages using Selenium and BeautifulSoup, since the data either didn't exist in structured form or was paywalled.",
+                text: "Getting the data required three approaches. Some chains had clean Kaggle datasets we could load directly — Wendy's, McDonald's (via a CSUN research table), Starbucks, and Subway. Arby's, KFC, Dunkin' Donuts, and Chipotle required web scraping the chains' official location pages using Selenium and BeautifulSoup, since the data either didn't exist in structured form or was paywalled. Taco Bell and Domino's were harder to scrape, so their state counts were typed in by hand, along with Chick-fil-A's from a World Population Review table.",
               },
               {
                 type: "list",
                 items: [
                   "Dataset #1: 2024 County-Level Presidential Results (Kaggle, 3,088 rows) — aggregated to state level for modeling",
                   "CSV chains: Wendy's, McDonald's, Starbucks, Subway — cleaned and grouped by 2-letter state abbreviation",
-                  "Scraped chains: Taco Bell, Domino's, KFC, Dunkin' Donuts, Chipotle, Arby's — parsed from each chain's official location pages",
-                  "Population data: pulled from the TotalPop field in the election dataset for per-capita normalization",
+                  "Scraped chains: KFC, Dunkin' Donuts, Chipotle, Arby's — parsed from each chain's official location pages",
+                  "Typed in by hand: Taco Bell and Domino's, plus Chick-fil-A from a World Population Review table",
+                  "Normalization: each state's total votes from the election dataset (our code calls the column TotalPop), so every rate is per 100,000 votes cast",
                 ],
               },
               {
                 type: "paragraph",
-                text: "My contribution was building and running the web scraping pipeline for the six chains without accessible datasets. Each chain's site had a different structure — dropdowns, paginated tables, flat lists — which meant writing custom parsing logic for each one rather than a single reusable scraper.",
+                text: "We built and ran a web scraping pipeline for the four chains that needed it. Each chain's site had a different structure — dropdowns, paginated tables, flat lists — which meant writing custom parsing logic for each one rather than a single reusable scraper.",
               },
             ],
           },
@@ -1049,8 +949,8 @@ state_totals = county_stats.groupby('state_name').agg({
 state_totals['pct_trump'] = state_totals['votes_gop'] / state_totals['total_votes']
 state_totals['pct_harris'] = state_totals['votes_dem'] / state_totals['total_votes']
 
-# Drop ME and NE — they split electoral votes and complicate binary classification
-state_votepct = state_totals[~state_totals['state_name'].isin(['Maine', 'Nebraska'])]`,
+# We named the total votes column TotalPop, so every rate below is per votes cast
+state_votepct = state_totals.rename(columns={'state_name': 'State', 'total_votes': 'TotalPop'})`,
               },
             ],
           },
@@ -1084,17 +984,21 @@ wendys_locations = wendys_locations.set_index('state')`,
             content: [
               {
                 type: "paragraph",
-                text: "Most states are not close calls. The vote share histogram shows a mostly bimodal distribution — states tend to cluster toward one candidate rather than landing near 50/50. The geographic map makes regional patterns visible: the South, Midwest, and Mountain West went Republican; the West Coast and Northeast went Democratic.",
+                text: "Most states are not close calls. Even so, the vote share histogram isn't bimodal like we expected. The two candidates' distributions mostly overlap. The geographic map makes regional patterns visible: the South, Midwest, and Mountain West went Republican; the West Coast and Northeast went Democratic.",
               },
               {
                 type: "image",
                 src: "/images/cogs108/vote-distribution-histogram.png",
                 alt: "Histogram of 2024 presidential vote share by state for Trump vs Harris",
+                width: 562,
+                height: 455,
               },
               {
                 type: "image",
                 src: "/images/cogs108/election-results-map.png",
                 alt: "US choropleth map of 2024 presidential election results by state",
+                width: 1796,
+                height: 1213,
               },
             ],
           },
@@ -1109,15 +1013,17 @@ wendys_locations = wendys_locations.set_index('state')`,
                 type: "image",
                 src: "/images/cogs108/fast-food-total-by-state.png",
                 alt: "Bar chart of total fast food restaurant counts by state",
+                width: 1189,
+                height: 590,
               },
             ],
           },
           {
-            heading: "Per-capita normalization",
+            heading: "Normalizing by votes cast",
             content: [
               {
                 type: "paragraph",
-                text: "Normalizing to restaurants per 100,000 residents shifts the picture significantly. West Virginia, Mississippi, and Kentucky rank highest — the Southeast dominates. Some Northeastern states like Rhode Island and Connecticut also rank high despite small geographic size, likely due to higher urban density.",
+                text: "Normalizing to restaurants per 100,000 votes cast shifts the picture significantly. West Virginia and Mississippi rank highest, but Rhode Island, Illinois, Indiana, and Connecticut come right after them. Rhode Island and Connecticut are small, so higher urban density is the likely reason there. One catch: the charts below are labeled per resident, but the column we divided by was each state's total votes.",
               },
               {
                 type: "codeBlock",
@@ -1134,12 +1040,16 @@ merged_df = merged_df.sort_values('restaurants_per_100k', ascending=False)`,
               {
                 type: "image",
                 src: "/images/cogs108/fast-food-per-capita-bar.png",
-                alt: "Bar chart of fast food restaurants per 100,000 residents by state",
+                alt: "Bar chart of fast food restaurants per 100,000 votes cast by state",
+                width: 1189,
+                height: 590,
               },
               {
                 type: "image",
                 src: "/images/cogs108/fast-food-per-capita-map.png",
-                alt: "US choropleth map of fast food density per 100,000 residents",
+                alt: "US choropleth map of fast food density per 100,000 votes cast",
+                width: 1780,
+                height: 1190,
               },
             ],
           },
@@ -1152,7 +1062,7 @@ merged_df = merged_df.sort_values('restaurants_per_100k', ascending=False)`,
             content: [
               {
                 type: "paragraph",
-                text: "Before building a model, we tested whether overall fast food density differed significantly between red and blue states. It didn't. The independent samples t-test returned a t-statistic of -0.103 and a p-value of 0.919. The Pearson correlation between density and vote margin was r = 0.139 with p = 0.337. No signal. The KDE plot below confirms it — the distributions for red and blue states almost completely overlap.",
+                text: "Before building a model, we tested whether overall fast food density differed significantly between red and blue states. It didn't. The independent samples t-test returned a t-statistic of -0.105 and a p-value of 0.917. The Pearson correlation between density and vote margin was r = 0.138 with p = 0.338. No signal. The KDE plot below confirms it — the distributions for red and blue states almost completely overlap.",
               },
               {
                 type: "codeBlock",
@@ -1160,17 +1070,19 @@ merged_df = merged_df.sort_values('restaurants_per_100k', ascending=False)`,
                 code: `red = merged_df[merged_df['vote_diff'] > 0]['restaurants_per_100k']
 blue = merged_df[merged_df['vote_diff'] < 0]['restaurants_per_100k']
 
-t_stat, p_val = ttest_ind(red, blue)
+t_stat, p_val = ttest_ind(red, blue, equal_var=False)
 r, r_p = pearsonr(merged_df['restaurants_per_100k'], merged_df['vote_diff'])
 
 # Results:
-# t = -0.103, p = 0.9187  → no significant difference between red and blue states
-# r =  0.139, p = 0.3366  → no significant linear correlation with vote margin`,
+# t = -0.105, p = 0.9173  → no significant difference between red and blue states
+# r =  0.138, p = 0.3380  → no significant linear correlation with vote margin`,
               },
               {
                 type: "image",
                 src: "/images/cogs108/red-blue-kde-density.png",
                 alt: "KDE plot comparing overall fast food density per 100k in red vs blue states",
+                width: 788,
+                height: 489,
               },
               {
                 type: "paragraph",
@@ -1187,7 +1099,7 @@ r, r_p = pearsonr(merged_df['restaurants_per_100k'], merged_df['vote_diff'])
             content: [
               {
                 type: "paragraph",
-                text: "We built a logistic regression classifier where each state is one data point, the features are per-capita restaurant counts for all 11 chains, and the label is the 2024 winner. With only 50 states, cross-validation was essential. We ran 50 randomized 60/40 train-test splits to get a reliable accuracy estimate.",
+                text: "We built a logistic regression classifier where each state is one data point, the features are restaurant counts per 100,000 votes cast for all 11 chains, and the label is the 2024 winner. With only 50 states, cross-validation was essential. We ran 50 randomized 60/40 train-test splits to get a reliable accuracy estimate.",
               },
               {
                 type: "codeBlock",
@@ -1196,17 +1108,17 @@ r, r_p = pearsonr(merged_df['restaurants_per_100k'], merged_df['vote_diff'])
     lambda row: 'red' if row['pct_trump'] > row['pct_harris'] else 'blue', axis=1
 )
 
-# Normalize each chain per 100k residents
+# Normalize each chain per 100k votes cast
 for col in food_df.columns:
     model_df[col] = (model_df[col] / model_df['TotalPop']) * 100_000
 
-X, y = model_df[food_df.columns], model_df['winner']
+X, y = model_df[food_df.columns].values, model_df['winner'].values
 
 accuracies = []
-for seed in range(50):
-    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.4, random_state=seed)
-    clf = LogisticRegression(max_iter=1000).fit(X_tr, y_tr)
-    accuracies.append(clf.score(X_te, y_te))
+sss = StratifiedShuffleSplit(n_splits=50, train_size=30, test_size=20, random_state=42)
+for train_idx, test_idx in sss.split(X, y):
+    clf = LogisticRegression(max_iter=1000).fit(X[train_idx], y[train_idx])
+    accuracies.append(clf.score(X[test_idx], y[test_idx]))
 
 # mean(accuracies) ≈ 0.81
 # one-sample t-test vs. 0.5 → t = 28.48, p < 0.000001`,
@@ -1218,17 +1130,21 @@ for seed in range(50):
             content: [
               {
                 type: "paragraph",
-                text: "Mean accuracy across 50 runs: 0.81. A one-sample t-test against a 0.5 baseline (random chance) returned t = 28.48 and p < 0.000001. The model significantly and consistently outperforms chance. The confusion matrix shows it performs somewhat better at identifying Republican-leaning states than Democratic ones — likely because Republican states make up the majority of the training data.",
+                text: "Mean accuracy across 50 runs: 0.81. A one-sample t-test against a 0.5 baseline (random chance) returned t = 28.48 and p < 0.000001. The model significantly and consistently outperforms chance. That's a low bar, though: 31 of the 50 states went Republican, so always guessing red would already be right about 62% of the time. The confusion matrix shows it performs somewhat better at identifying Republican-leaning states than Democratic ones — likely because Republican states make up the majority of the training data.",
               },
               {
                 type: "image",
                 src: "/images/cogs108/confusion-matrix.png",
                 alt: "Confusion matrix for the logistic regression state-level voting classifier",
+                width: 558,
+                height: 490,
               },
               {
                 type: "image",
                 src: "/images/cogs108/model-accuracy-histogram.png",
                 alt: "Histogram of logistic regression accuracy across 50 cross-validation runs with normal distribution fit",
+                width: 790,
+                height: 489,
               },
             ],
           },
@@ -1241,19 +1157,21 @@ for seed in range(50):
             content: [
               {
                 type: "paragraph",
-                text: "Averaging the logistic regression coefficients across all 50 runs reveals which chains are actually doing the predictive work. Positive coefficients indicate association with Republican voting; negative with Democratic.",
+                text: "Averaging the logistic regression coefficients across all 50 runs reveals which chains are actually doing the predictive work. Positive coefficients indicate association with Republican voting; negative with Democratic. Arby's, Wendy's, and Chick-fil-A come out most Republican, and Domino's and Dunkin' Donuts most Democratic. The list below comes from separate t-tests on each chain, which don't always agree with the model.",
               },
               {
                 type: "image",
                 src: "/images/cogs108/logistic-regression-coefficients.png",
                 alt: "Horizontal bar chart of average logistic regression coefficients per fast food chain",
+                width: 989,
+                height: 590,
               },
               {
                 type: "list",
                 items: [
-                  "Republican-associated: Arby's, Wendy's, Chick-fil-A, KFC, Domino's — all significantly higher per-capita density in red states (p < 0.05 on t-tests)",
-                  "Democratic-associated: Dunkin' Donuts, Starbucks — significantly higher per-capita density in blue states",
-                  "No significant association: McDonald's and Chipotle — broadly distributed across both partisan leanings",
+                  "Republican-associated: Arby's, Wendy's, Subway, Taco Bell, Chick-fil-A, KFC, Domino's — all significantly denser in red states (p < 0.05 on t-tests), though Domino's and Taco Bell lean Democratic in the model",
+                  "Democratic-associated: Dunkin' Donuts — significantly denser in blue states (p = 0.001)",
+                  "No significant difference: Starbucks (p = 0.056) and Chipotle (p = 0.059) are denser in blue states but just miss the cutoff, and McDonald's (p = 0.33) isn't close",
                 ],
               },
             ],
@@ -1263,12 +1181,14 @@ for seed in range(50):
             content: [
               {
                 type: "paragraph",
-                text: "The KDE plots below show the per-capita distribution of each chain in red vs blue states. For Arby's, Wendy's, and KFC, the separation between the two distributions is visually clear. For McDonald's, the overlap is nearly total — exactly what the coefficient plot suggested.",
+                text: "The KDE plots below show each chain's density per 100,000 votes cast in red vs blue states. For Arby's, Wendy's, and KFC, the separation between the two distributions is visually clear. For McDonald's, the overlap is nearly total — exactly what the coefficient plot suggested.",
               },
               {
                 type: "image",
                 src: "/images/cogs108/franchise-t-test-kde.png",
                 alt: "KDE density plots for each fast food chain comparing red vs blue state concentrations",
+                width: 1489,
+                height: 1590,
               },
             ],
           },
@@ -1289,7 +1209,7 @@ for seed in range(50):
               },
               {
                 type: "paragraph",
-                text: "We're identifying correlations, not causes. The finding that Arby's per-capita count predicts Republican voting probably says more about the rural South and Midwest — where Arby's happens to cluster — than it does about Arby's specifically. That said, the signal is statistically significant and consistent across methodologies. Whether it's about the chains themselves or the places those chains call home is a question worth asking.",
+                text: "We're identifying correlations, not causes. The finding that Arby's density predicts Republican voting probably says more about the rural South and Midwest — where Arby's happens to cluster — than it does about Arby's specifically. That said, the signal is statistically significant, even if the t-tests and the model don't agree on every chain. Whether it's about the chains themselves or the places those chains call home is a question worth asking.",
               },
             ],
           },
@@ -1298,26 +1218,15 @@ for seed in range(50):
     ],
   },
   {
-    slug: "pathfinder-ai-career-guidance",
-    title: "Pathfinder AI: Multi-Agent Career Guidance",
+    slug: "more-contact-workflow",
+    title: "MORE Contact Workflow",
     tagline:
-      "4-agent career coach that turns user intake into ranked paths and actionable plans.",
-    period: "March 2026",
-    sortKey: "2026-03",
-    stack: [
-      "TypeScript",
-      "React",
-      "Fastify",
-      "Python",
-      "FastAPI",
-      "uAgents",
-      "Playwright",
-      "Claude",
-      "GitHub Copilot",
-    ],
+      "A Python pipeline that finds email contacts at treatment organizations and checks each one before anyone relies on it.",
+    period: "Ongoing",
+    sortKey: "2026-12",
+    cover: ["Source", "Ground", "Enrich", "Verify", "Score", "Filter", "Export", "Draft", "Learn"],
+    stack: ["Python", "pytest", "ZeroBounce API", "NPPES API", "USAspending API"],
     body: [],
-    thumbnail: "/images/pathfinder/thumbnail.png",
-    heroImage: "/images/pathfinder/thumbnail.png",
     sections: [
       {
         heading: "Overview",
@@ -1326,99 +1235,72 @@ for seed in range(50):
             content: [
               {
                 type: "paragraph",
-                text: "Pathfinder AI is a career guidance platform my teammate Sammy Hamouda and I built in 24 hours at DiamondHacks 2026. The core idea: instead of giving you a generic list of careers to research on your own, it interviews you across 12 dimensions — interests, values, skills, risk tolerance, geography, salary expectations, burnout concerns, and more — runs that intake through a multi-agent analysis pipeline, and hands you back scored career cards with concrete next steps.",
+                text: "I'm building this for More Therapy, where I've been an applied AI contractor since June 2026. The pipeline finds email contacts at treatment organizations. It runs in nine stages and checks every organization against federal registries before any email is trusted.",
               },
               {
                 type: "paragraph",
-                text: "The system is split across three services: a React frontend, a Fastify API, and a Python agent service built on Fetch.ai's uAgents framework. Sammy drove the agent pipeline and core product logic. I focused almost entirely on making sure the thing would actually hold together under live demo conditions.",
+                text: "The code is private because it handles contact data, so this page covers how it works and how I measure it.",
               },
             ],
           },
         ],
       },
       {
-        heading: "Architecture",
+        heading: "The nine stages",
         subsections: [
           {
-            heading: "Three-service split",
             content: [
               {
                 type: "list",
                 items: [
-                  "Frontend: React 19 + TypeScript with TanStack Query for server state, React Router for navigation, Zod for form validation, Vite for builds",
-                  "API: Fastify 5 + TypeScript with Drizzle ORM over SQLite, Server-Sent Events for streaming responses, shared Zod schemas with the frontend",
-                  "Agent service: Python + Fetch.ai uAgents, coordinating four specialized agents that each evaluate a different set of career-fit dimensions",
+                  "Source: collect organizations from public funding records, including the USAspending API",
+                  "Ground: match each one to its entry in NPPES, the federal registry of health care providers",
+                  "Enrich: look for the people in charge and any address the organization has published",
+                  "Verify: check the address format, then the mail server, then the mailbox itself with ZeroBounce",
+                  "Score: rate how sure the pipeline is about each address",
+                  "Filter: drop opt-outs and bounced addresses, then run a quality check",
+                  "Export: write one list that says where every row came from",
+                  "Draft: prepare messages for a person to review, never sent automatically",
+                  "Learn: feed bounces and replies into the next run",
                 ],
-              },
-              {
-                type: "paragraph",
-                text: "The Fastify API streams responses back to the frontend using Server-Sent Events rather than waiting for the full agent pipeline to complete. This means users see partial results as each agent finishes rather than staring at a spinner for the full duration. The shared Zod schemas between frontend and API mean that if the API changes its response shape, the TypeScript compiler catches it on the frontend before runtime.",
-              },
-            ],
-          },
-          {
-            heading: "Agent pipeline",
-            content: [
-              {
-                type: "paragraph",
-                text: "The intake conversation collects data across 12 dimensions including interests, skills, values alignment, geographic preference, timeline, risk tolerance, and burnout history. Once the intake is complete, four agents run in parallel against this data — each scoring a different cluster of career-fit factors. The results are then combined into ranked career cards with fit scores from 0 to 100, a breakdown of match reasoning, identified concerns, suggested next steps, and salary range estimates.",
               },
             ],
           },
         ],
       },
       {
-        heading: "My Contribution",
+        heading: "Why it doesn't trust a guess",
         subsections: [
           {
-            heading: "Reliability over features",
             content: [
               {
                 type: "paragraph",
-                text: "My instinct going into the hackathon was that a demo that fails halfway through is worse than a demo that does less but works every time. So while Sammy focused on building the product, I focused on the infrastructure around it.",
+                text: "Most of these organizations publish a general inbox, not people's own addresses. The obvious shortcut is to guess from a common pattern, like first.last. I tested the two most common patterns against addresses I had confirmed. The lead kept switching as the test grew from 16 people to 36, and either guess was right only about half the time.",
               },
-              {
-                type: "list",
-                items: [
-                  "29 integration tests covering happy paths, error paths, and edge cases across the API and agent service",
-                  "A /ready self-test endpoint that runs a smoke check against all three services and returns structured health status — judges could hit it directly to verify the system was up before the demo",
-                  "Observability headers on every response (X-Request-Id, X-Response-Time) so that when something went wrong we could correlate requests across service logs",
-                  "A deterministic fallback engine that produces valid career recommendations without calling the LLM — if the API rate-limited or the agent service was slow, the demo could still run",
-                  "State machine with transition guards on the intake flow, preventing the frontend from reaching broken states if the API returned unexpected data",
-                  "Demo mode with deterministic timing so the streaming animation would look consistent regardless of actual agent response time",
-                  "Operator playbooks documenting how to restart individual services, re-seed the database, and recover from the most likely failure modes mid-demo",
-                ],
-              },
-            ],
-          },
-          {
-            heading: "What I learned",
-            content: [
               {
                 type: "paragraph",
-                text: "Building for a live hackathon demo is a different problem than building for production. In production you have logs, alerts, rollback options, and time. In a hackathon you have 24 hours and one shot in front of judges. The reliability work I did — the /ready endpoint, the fallback engine, the operator playbooks — was specifically scoped to that context. None of it would be the right architecture for a production system, but it was exactly the right investment for what we were trying to do.",
-              },
-              {
-                type: "pullQuote",
-                text: "A demo that fails halfway through is worse than a demo that does less but works every time.",
+                text: "So I stopped tuning the guess and put the work into confirming each organization's real format and mailbox.",
               },
             ],
           },
         ],
       },
-    ],
-    links: [
       {
-        label: "GitHub Repository",
-        href: "https://github.com/jonathannnty/DH-2026.git",
-      },
-      {
-        label: "DevPost",
-        href: "https://devpost.com/software/pathfinder-ai-7e3r5o",
-      },
-      {
-        label: "Website",
-        href: "https://dh-2026.vercel.app/",
+        heading: "Measuring it",
+        subsections: [
+          {
+            content: [
+              {
+                type: "paragraph",
+                text: "I built an accuracy harness that scores the pipeline against contacts checked on public sources. A stratified pilot on September 29, 2026 measured 97% precision on confirmable contacts: 121 of 125, with a 95% confidence interval of 92–99%.",
+              },
+              {
+                type: "paragraph",
+                text: "\"Confirmable\" matters there. When no public source shows a person's address or the format their organization uses, the contact can't be marked right or wrong, so it isn't part of that number.",
+              },
+            ],
+          },
+        ],
       },
     ],
   },

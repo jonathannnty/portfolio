@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { PortfolioIcon } from "./portfolio-icon";
+import SwapLabel from "./swap-label";
 import { createTimeline } from "animejs";
+import { AnimatePresence, motion } from "motion/react";
+import { prefersReducedMotion } from "@/lib/anim";
 import { submitContactMessage } from "@/app/contact/actions";
 import {
   initialContactState,
@@ -19,9 +22,16 @@ export default function ContactForm() {
     initialContactState,
   );
   const failed = state.status === "error";
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // After an error, straight to the first field that needs correcting
+  useEffect(() => {
+    if (state.status !== "error") return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
 
   return (
-    <form action={formAction} className="space-y-5" noValidate>
+    <form ref={formRef} action={formAction} noValidate>
       {/* Honeypot — hidden from users, often filled by bots */}
       <div className="hidden" aria-hidden>
         <label>
@@ -61,22 +71,23 @@ export default function ContactForm() {
         {/* Always on the page and emptied while sending, so screen readers
             announce every result, also when the same one comes twice. */}
         <div role="status">
-          {!isPending && state.message && (
-            <p
-              className={`mt-4 flex items-start gap-2 text-sm sm:mt-0 ${
-                failed
-                  ? "text-[color:var(--color-danger)]"
-                  : "text-[color:var(--color-success)]"
-              }`}
-            >
-              {failed ? (
-                <AlertCircle className="mt-0.5 h-4 w-4 flex-none" />
-              ) : (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none" />
-              )}
-              <span>{state.message}</span>
-            </p>
-          )}
+          <FadingText
+            className={`mt-4 flex items-start gap-2 text-sm sm:mt-0 ${
+              failed
+                ? "text-[color:var(--color-danger)]"
+                : "text-[color:var(--color-success)]"
+            }`}
+          >
+            {!isPending && state.message && (
+              <>
+                <PortfolioIcon
+                  name={failed ? "triangle-alert" : "circle-check"}
+                  className="mt-0.5 h-4 w-4 flex-none"
+                />
+                <span>{state.message}</span>
+              </>
+            )}
+          </FadingText>
         </div>
       </div>
     </form>
@@ -115,6 +126,34 @@ async function sendMessage(
 
 /* ---------- Pieces ---------- */
 
+/** A line of text that fades in, and out again once there is nothing to say. */
+function FadingText({
+  id,
+  className,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <AnimatePresence initial={false}>
+      {children && (
+        <motion.p
+          id={id}
+          className={className}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          {children}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+}
+
 type FieldProps = {
   label: string;
   name: string;
@@ -126,7 +165,7 @@ type FieldProps = {
 
 function Field({ label, name, type, autoComplete, defaultValue, error }: FieldProps) {
   const baseClass =
-    "w-full rounded-md border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base text-[color:var(--color-fg)] shadow-sm transition-colors focus:border-[color:var(--color-primary-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-primary-200)]";
+    "w-full border border-[color:var(--color-border)] bg-[color:var(--color-surface)] px-4 py-3 text-base text-[color:var(--color-fg)] shadow-sm transition-colors focus:border-[color:var(--color-primary-500)] focus:outline-none focus:ring-2 focus:ring-[color:var(--color-primary-200)]";
   return (
     <div>
       <label
@@ -158,14 +197,12 @@ function Field({ label, name, type, autoComplete, defaultValue, error }: FieldPr
           aria-describedby={error ? `${name}-error` : undefined}
         />
       )}
-      {error && (
-        <p
-          id={`${name}-error`}
-          className="mt-1.5 text-xs text-[color:var(--color-danger)]"
-        >
+      {/* The gap between two fields is where an error goes, so nothing moves */}
+      <div className="min-h-7 pt-1">
+        <FadingText id={`${name}-error`} className="text-xs text-[color:var(--color-danger)]">
           {error}
-        </p>
-      )}
+        </FadingText>
+      </div>
     </div>
   );
 }
@@ -179,6 +216,7 @@ function SubmitButton({ state }: { state: ContactFormState }) {
   // Every attempt returns a new `state`, so a second message flies too.
   useEffect(() => {
     if (state.status !== "success" || flyingRef.current || !btnRef.current) return;
+    if (prefersReducedMotion()) return;
     flyingRef.current = true;
     runPlaneAnimation(btnRef.current, () => {
       flyingRef.current = false;
@@ -190,16 +228,18 @@ function SubmitButton({ state }: { state: ContactFormState }) {
       ref={btnRef}
       type="submit"
       className="paper-plane-btn"
-      disabled={pending}
+      aria-disabled={pending}
       aria-label={pending ? "Sending message" : "Send message"}
       onClick={(event) => {
-        // No second submit while the plane is in the air. Disabling the button
-        // in its own click handler would cancel the submit itself.
-        if (flyingRef.current) event.preventDefault();
+        // No second submit while one is on its way or the plane is in the air.
+        // Not the disabled attribute: it would take the keyboard focus away, and
+        // set in this handler it would cancel the submit itself.
+        if (pending || flyingRef.current) event.preventDefault();
       }}
     >
       <span className="pp-text">
-        {pending ? "Sending..." : "Send message"}
+        <PortfolioIcon name="send" className="h-4 w-4" />
+        <SwapLabel swapped={pending} first="Send message" second="Sending..." />
       </span>
       <span className="pp-success" aria-hidden>
         <svg viewBox="0 0 16 16">
@@ -224,6 +264,9 @@ function SubmitButton({ state }: { state: ContactFormState }) {
 }
 
 function runPlaneAnimation(btn: HTMLButtonElement, onDone: () => void) {
+  // From here on the four pieces are all there is to see
+  btn.style.setProperty("--pp-face", "transparent");
+
   // ── Timeline 1: polygon morph + plane fly-off ──────────────────────────
   createTimeline({ defaults: { ease: "linear" } })
     // Step 1 — converge wings toward centre (fold initiation)
@@ -289,33 +332,40 @@ function runPlaneAnimation(btn: HTMLButtonElement, onDone: () => void) {
       "--pp-plane-opacity": 0,
       duration: 375,
       onComplete() {
+        // "Sent!" fades out, then the button comes back in its first shape
         setTimeout(() => {
-          btn.removeAttribute("style");
-          btn.style.opacity = "0";
-          btn.style.transform = "translateY(-8px)";
-          createTimeline()
-            .add(btn, {
-              opacity: 1,
-              translateY: 0,
-              duration: 300,
-              ease: "outExpo",
-            })
-            .call(() => {
+          createTimeline().add(btn, {
+            opacity: 0,
+            duration: 250,
+            ease: "linear",
+            onComplete() {
               btn.removeAttribute("style");
-              onDone();
-            });
+              btn.style.opacity = "0";
+              btn.style.transform = "translateY(-8px)";
+              createTimeline()
+                .add(btn, {
+                  opacity: 1,
+                  translateY: 0,
+                  duration: 300,
+                  ease: "outExpo",
+                })
+                .call(() => {
+                  btn.removeAttribute("style");
+                  onDone();
+                });
+            },
+          });
         }, 1800);
       },
     });
 
   // ── Timeline 2: text/colour/trail/success (parallel) ──────────────────
   createTimeline({ defaults: { ease: "linear" } })
-    // Fade text, collapse border-radius, flash wings darker
+    // Fade text, flash wings darker
     .add(
       btn,
       {
         "--pp-text-opacity": 0,
-        "--pp-border-radius": 0,
         "--pp-left-wing-bg": "#512e10",
         "--pp-right-wing-bg": "#512e10",
         duration: 110,

@@ -1,0 +1,18 @@
+GitHub, LinkedIn, Spotify and Strava icons
+
+Font Awesome Free 6.7.2 by @fontawesome. Copyright 2024 Fonticons, Inc.
+The SVG paths are distributed under Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+https://fontawesome.com/license/free
+
+The original paths are scaled and positioned on a 24-unit canvas with currentColor. The PNG copies use dark brown.
+https://github.com/FortAwesome/Font-Awesome/blob/6.7.2/svgs/brands/github.svg
+https://github.com/FortAwesome/Font-Awesome/blob/6.7.2/svgs/brands/linkedin.svg
+https://github.com/FortAwesome/Font-Awesome/blob/6.7.2/svgs/brands/spotify.svg
+https://github.com/FortAwesome/Font-Awesome/blob/6.7.2/svgs/brands/strava.svg
+
+GitHub, LinkedIn, Spotify and Strava marks belong to their respective owners. Their use identifies the associated services.
+
+The painted GitHub stone and LinkedIn block on the home page use the same two paths.
+The GitHub cat silhouette is closed at the base and placed in cream on a stone. The LinkedIn letters are extracted and positioned on a blue toy block.
+The full licence text is in font-awesome-free.txt, next to this file.

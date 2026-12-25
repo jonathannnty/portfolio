@@ -16,13 +16,13 @@ export type Award = {
 export const awards: Award[] = [
   {
     id: "regents-scholar",
-    title: "Regent's Scholar",
+    title: "Regents Scholar",
     organization: "UC San Diego",
     date: "2023",
     description:
       "UC San Diego's most prestigious undergraduate honor, awarded to the top 1% of entering students for exceptional academic achievement.",
     link: {
-      label: "Regent's Scholar Program",
+      label: "Regents Scholar Program",
       href: "https://fas.ucsd.edu/types/scholarships/regents-scholarships-for-entering-freshmen.html",
     },
   },

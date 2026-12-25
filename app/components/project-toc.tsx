@@ -1,127 +1,132 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { PortfolioIcon } from "./portfolio-icon";
+import { prefersReducedMotion } from "@/lib/anim";
 import type { Heading } from "@/lib/toc";
 
-export function useTOCActiveId(ids: string[]): string {
-  const [activeId, setActiveId] = useState(ids[0] ?? "");
-  const idsKey = ids.join(",");
+/** The section being read: the last heading above a line a little below the nav bar. */
+function useActiveId(headings: Heading[]): string {
+  const [activeId, setActiveId] = useState(headings[0]?.id ?? "");
+  const idsKey = headings.map((h) => h.id).join(",");
 
   useEffect(() => {
-    if (!idsKey) return;
-    setActiveId(ids[0] ?? "");
+    const targets = idsKey
+      .split(",")
+      .map((id) => document.getElementById(id))
+      .filter((el) => el !== null);
+    let frame = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible.length > 0) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "0px 0px -70% 0px", threshold: 0 },
-    );
+    const update = () => {
+      frame = 0;
+      const { innerHeight, scrollY } = window;
+      const atEnd =
+        scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      // Where the page ends, its last headings are in view but can't get up to the line
+      const line = atEnd ? innerHeight : 200;
+      const passed = targets.filter((el) => el.getBoundingClientRect().top <= line);
+      const linked = passed.find(
+        (el) => `#${el.id}` === window.location.hash && el.getBoundingClientRect().top >= 0,
+      );
+      const active = (atEnd && linked) || passed.at(-1) || targets[0];
+      if (active) setActiveId(active.id);
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update);
+    };
 
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("hashchange", schedule);
+    };
   }, [idsKey]);
 
   return activeId;
 }
 
-export function ProjectTOCDesktop({ headings }: { headings: Heading[] }) {
-  const activeId = useTOCActiveId(headings.map((h) => h.id));
-
-  const handleClick = (id: string) => {
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(id)?.scrollIntoView({
-      behavior: smooth ? "smooth" : "auto",
-      block: "start",
-    });
-  };
+/** Links to the headings. The jump glides, and globals.css stops it below the nav bar. */
+function HeadingLinks({ headings }: { headings: Heading[] }) {
+  const activeId = useActiveId(headings);
 
   return (
-    <nav aria-label="On this page">
-      <p className="eyebrow mb-3">On this page</p>
-      <ul className="flex flex-col gap-0.5">
-        {headings.map((h) => (
+    <ul className="flex flex-col gap-0.5">
+      {headings.map((h) => {
+        const active = h.id === activeId;
+        return (
           <li key={h.id}>
             <a
               href={`#${h.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                handleClick(h.id);
+              aria-current={active ? "true" : undefined}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                // Through the router's own history: it ignores entries it didn't make,
+                // and Back would then change the address but keep the wrong page.
+                // Only when the address changes, as a plain link would: no pile of
+                // entries for Back to wade through.
+                if (window.location.hash !== `#${h.id}`) {
+                  window.history.pushState(null, "", `#${h.id}`);
+                }
+                const heading = document.getElementById(h.id);
+                heading?.focus({ preventScroll: true });
+                heading?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
               }}
-              className={[
-                "block border-l-2 pl-3 py-0.5 text-sm leading-relaxed transition-colors duration-150",
-                activeId === h.id
-                  ? "border-[color:var(--color-primary-500)] text-[color:var(--color-primary-700)] font-medium"
-                  : "border-transparent text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)] hover:border-[color:var(--color-border-strong)]",
-              ].join(" ")}
+              className={`block border-l-2 py-0.5 pl-3 text-sm leading-relaxed text-balance transition-colors duration-150 ${
+                active
+                  ? "border-[color:var(--color-primary-500)] text-[color:var(--color-primary-600)]"
+                  : "border-transparent text-[color:var(--color-fg-muted)] hover:border-[color:var(--color-border-strong)] hover:text-[color:var(--color-fg)]"
+              }`}
             >
               {h.label}
             </a>
           </li>
-        ))}
-      </ul>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function ProjectTOCDesktop({ headings }: { headings: Heading[] }) {
+  return (
+    <nav aria-label="On this page">
+      <p className="mb-3 text-sm font-bold text-[color:var(--color-fg)]">On this page</p>
+      <HeadingLinks headings={headings} />
     </nav>
   );
 }
 
 export function ProjectTOCMobile({ headings }: { headings: Heading[] }) {
   const [open, setOpen] = useState(false);
-  const activeId = useTOCActiveId(headings.map((h) => h.id));
-
-  const handleClick = (id: string) => {
-    setOpen(false);
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(id)?.scrollIntoView({
-      behavior: smooth ? "smooth" : "auto",
-      block: "start",
-    });
-  };
 
   return (
-    <div className="xl:hidden mb-6">
+    <nav aria-label="On this page" className="mb-10 xl:hidden">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between rounded-md bg-[color:var(--color-primary-50)] px-3 py-2 text-sm font-medium text-[color:var(--color-primary-700)]"
+        aria-controls="on-this-page"
+        className="flex cursor-pointer items-center gap-2 py-2 font-bold text-[color:var(--color-primary-700)]"
       >
-        <span>On this page</span>
-        <ChevronDown
-          className={`h-4 w-4 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        On this page
+        <PortfolioIcon
+          name="chevron-down"
+          className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
         />
       </button>
-
-      {open && (
-        <ul className="mt-2 border-t border-[color:var(--color-border)] pt-2 flex flex-col gap-0.5">
-          {headings.map((h) => (
-            <li key={h.id}>
-              <a
-                href={`#${h.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleClick(h.id);
-                }}
-                className={[
-                  "block border-l-2 pl-3 py-0.5 text-sm leading-relaxed transition-colors duration-150",
-                  activeId === h.id
-                    ? "border-[color:var(--color-primary-500)] text-[color:var(--color-primary-700)] font-medium"
-                    : "border-transparent text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)] hover:border-[color:var(--color-border-strong)]",
-                ].join(" ")}
-              >
-                {h.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      {/* Stays open after a choice: closing it would move the page under the jump */}
+      <div id="on-this-page" className="fold" data-open={open}>
+        <div>
+          <div className="pt-2">
+            <HeadingLinks headings={headings} />
+          </div>
+        </div>
+      </div>
+    </nav>
   );
 }

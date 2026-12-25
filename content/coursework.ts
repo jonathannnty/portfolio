@@ -9,7 +9,7 @@ export type Course = {
   title: string;
   institution: string;
   term: string;
-  category: "Systems" | "Theory" | "AI/ML" | "Math" | "Other";
+  category: "Systems" | "Theory" | "AI/ML" | "Math" | "Cognitive Science" | "Business" | "Other";
   note?: string;
 };
 
@@ -54,6 +54,30 @@ export const coursework: Course[] = [
     term: "Fall 2025",
     category: "Systems",
     note: "Processes, scheduling, synchronization primitives, virtual memory, and file systems — essential for backend and infra roles.",
+  },
+  {
+    code: "CSE 123",
+    title: "Computer Networks",
+    institution: "UC San Diego",
+    term: "Fall 2026",
+    category: "Systems",
+    note: "How networks route and deliver data.",
+  },
+  {
+    code: "CSE 132A",
+    title: "Database System Principles",
+    institution: "UC San Diego",
+    term: "Winter 2027 (in progress)",
+    category: "Systems",
+    note: "How databases store, query, and protect data.",
+  },
+  {
+    code: "CSE 190",
+    title: "SWEET (Software Engineering Experiences and Training)",
+    institution: "UC San Diego",
+    term: "Winter 2027 (in progress)",
+    category: "Systems",
+    note: "Teams build and ship software with community partners, from user interviews to maintenance, working with AI coding agents and staying responsible for the result.",
   },
 
   // ── Theory ─────────────────────────────────────────────────────
@@ -113,13 +137,13 @@ export const coursework: Course[] = [
     institution: "UC San Diego",
     term: "Spring 2026",
     category: "AI/ML",
-    note: "A*, adversarial search, MCTS, constraint satisfaction, and reinforcement learning. (In Progress)",
+    note: "Search and reasoning methods in AI.",
   },
   {
     code: "COGS 108",
     title: "Data Science in Practice",
     institution: "UC San Diego",
-    term: "Sprign 2025",
+    term: "Spring 2025",
     category: "AI/ML",
     note: "End-to-end data science in Python: wrangling, statistical analysis, visualization, and communicating findings.",
   },
@@ -141,14 +165,6 @@ export const coursework: Course[] = [
     category: "Math",
     note: "Classical ciphers, DES, RSA, and public-key systems — relevant to security engineering and protocol design.",
   },
-  {
-    code: "MATH 170A",
-    title: "Intro Numerical Analysis: Linear Algebra",
-    institution: "UC San Diego",
-    term: "Spring 2026",
-    category: "Math",
-    note: "Numerical methods for solving linear systems, least squares, and eigenvalue problems computationally. (In Progress)",
-  },
 
   // ── Other ───────────────────────────────────────────────────────
   {
@@ -159,12 +175,56 @@ export const coursework: Course[] = [
     category: "Other",
     note: "Defined research problems, read and reviewed technical papers, and proposed an original CS research project.",
   },
+
+  // ── Cognitive Science ───────────────────────────────────────────
   {
     code: "COGS 127",
     title: "Data-Driven UX / Product Design",
     institution: "UC San Diego",
     term: "Spring 2026",
-    category: "Other",
-    note: "User research, data-informed prototyping, and usability testing — relevant for product-minded engineering roles. (In Progress)",
+    category: "Cognitive Science",
+    note: "Using data to guide UX and product decisions.",
+  },
+  {
+    code: "COGS 101A",
+    title: "Sensation and Perception",
+    institution: "UC San Diego",
+    term: "Winter 2027 (in progress)",
+    category: "Cognitive Science",
+    note: "How the brain turns sensory input into perception.",
+  },
+  {
+    code: "COGS 112",
+    title: "Humor",
+    institution: "UC San Diego",
+    term: "Winter 2027 (in progress)",
+    category: "Cognitive Science",
+    note: "The cognitive science of humor.",
+  },
+
+  // ── Business ────────────────────────────────────────────────────
+  {
+    code: "MGT 016",
+    title: "Personal Ethics at Work",
+    institution: "UC San Diego",
+    term: "Spring 2026",
+    category: "Business",
+    note: "Ethical decisions in the workplace.",
+  },
+  {
+    code: "MGT 100",
+    title: "Customer Analytics",
+    institution: "UC San Diego",
+    term: "Fall 2026",
+    category: "Business",
+    note: "Using customer data to guide business decisions.",
+  },
+  {
+    code: "MGT 164",
+    title: "Business and Organizational Leadership",
+    institution: "UC San Diego",
+    term: "Fall 2026",
+    category: "Business",
+    note: "Leading teams and organizations.",
   },
 ];
